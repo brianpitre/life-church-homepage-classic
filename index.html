@@ -1,0 +1,2401 @@
+<!doctype html>
+<html lang="en" data-daypart="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#FAF9F6">
+<title>The Life Church — Homepage concept 3 · Ink &amp; Paper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -4 115 112'%3E%3Crect x='-12' y='-4' width='115' height='112' fill='%23FAF9F6'/%3E%3Cpath fill='%2316171A' d='M70.8 3.32H4v82.96h16.28v14.69h66.79V18.01H70.8V3.32zM5.68 84.61V5h63.44v13.01H20.28v66.6H5.68zm63.44-15.48H37.4V19.68h31.72v49.45zM85.4 19.68v79.61H21.96V86.28H70.8v-66.6h14.6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet">
+<!--
+  THE LIFE CHURCH — HOMEPAGE CONCEPT 3  ("Ink & Paper")
+  Everything concept 2 ("One church, many locations") says and does, set in a different way. The content, the
+  locations, the times and every moving part are concept 2's; that page is untouched in ../homepage-concept-locations.
+  What is different here is the look, and it follows what has lasted on the printed page and the early web:
+    1. Type does the work     — one serif (Newsreader) for everything you read, one quiet sans (Public Sans) for labels,
+                                buttons and clocks. Light weights at display size, real italics for emphasis.
+    2. A grid you can see     — sections hang from a rule, labels sit in the left column, columns are parted by hairlines.
+                                No boxes, no shadows, no rounded corners, nothing set at an angle.
+    3. Paper, ink, one color  — warm white, near-black and a single second ink, the way a book is printed in black and red.
+                                That ink changes with the day of the week (tools/week_inks.py writes the block below);
+                                Sunday is vermilion, the red-letter day. The hour still picks the paper: morning, day,
+                                golden hour, and a dark page at night.
+    4. One signature          — the globe is drawn like a plate in an atlas: the land engraved along its parallels,
+                                a ring of degree marks, a soft wash on the night side. Motion is slow and short.
+  Photography and copy are pulled live from thelifechurch.com (hot-linked); the coastlines for the globe are one small
+  public-domain file loaded from a CDN. Only the logo is carried over as branding.
+  Everything is in this one file: tokens → components → sections → script.
+-->
+<script>/* before the first paint: light or dark, and the day's ink, on the clock of the location chosen last time (or the visitor's own) */
+(function(){try{var d=new Date(),r=document.documentElement,z,a={hour:'numeric',hourCycle:'h23'},b={weekday:'short'};try{z={za:'Africa/Johannesburg',it:'Europe/Rome',ma:'America/New_York',ny:'America/New_York',dc:'America/New_York',cl:'America/Santiago',memphis:'America/Chicago',nashville:'America/Chicago'}[localStorage.getItem('tlc-homepage-classic:region')]}catch(e){}if(z){a.timeZone=b.timeZone=z;r.dataset.region=localStorage.getItem('tlc-homepage-classic:region')}var h=+new Intl.DateTimeFormat('en-US',a).format(d)%24;r.dataset.daypart=(h<6||h>=18)?'night':'day';r.dataset.dow=new Intl.DateTimeFormat('en-US',b).format(d).toLowerCase()}catch(e){}})()</script>
+<style>
+/* ================= TOKENS ================= */
+:root{
+  --pad:clamp(20px,4.4vw,64px);
+  --max:1320px;
+  --nav:68px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --f-serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --f-sans:"Public Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  /* the same every day: the papers, the inks, and the red that means "happening now" */
+  --paper:#FAF9F6; --paper2:#F2F0EA; --white:#FFFFFF;
+  --am:#FBF7F3; --am2:#F4EEE8; --gold:#F9F3E7; --gold2:#F1E8D6;
+  --cream:#EFEBE2; --black:#16171A; --coal:#0E0F11;
+  --night:#121417; --night2:#0D0F11; --night3:#191C20;
+  --live-day:#C2281D; --live-eve:#FF7A66;
+}
+/* WEEK:START — written by tools/week_inks.py. Change a day there and re-run it; this block is rewritten each time.
+   One ink per day of the week: --day prints on light paper, --eve on the dark page at night. */
+:root,[data-dow="sun"]{--day:#AA2716;--eve:#FFA190}   /* Sunday · vermilion */
+[data-dow="mon"]{--day:#005CBA;--eve:#92C1FF}   /* Monday · Prussian blue */
+[data-dow="tue"]{--day:#835400;--eve:#ECB166}   /* Tuesday · ochre */
+[data-dow="wed"]{--day:#A52257;--eve:#FB9EB8}   /* Wednesday · madder rose */
+[data-dow="thu"]{--day:#006E6B;--eve:#4FD5D1}   /* Thursday · viridian */
+[data-dow="fri"]{--day:#723EAD;--eve:#CBACFC}   /* Friday · violet */
+[data-dow="sat"]{--day:#007332;--eve:#86D396}   /* Saturday · forest green */
+/* WEEK:END */
+/* What each color does. The day of the week picks the ink above (data-dow on the root element);
+   the time of day picks the paper (data-daypart). Both follow the location in view. */
+:root{
+  color-scheme:light;
+  --bg:var(--paper); --bg2:var(--paper2); --surface:var(--white); --print:#FDFCFA;
+  --ink:var(--black); --accent:var(--day); --live:var(--live-day);
+  --inv:var(--black); --on-inv:var(--cream); --inv-accent:var(--eve); --inv-live:var(--live-eve);
+}
+:root[data-daypart="morning"]{--bg:var(--am); --bg2:var(--am2)}
+:root[data-daypart="golden"]{--bg:var(--gold); --bg2:var(--gold2)}
+:root[data-daypart="night"]{
+  color-scheme:dark;
+  --bg:var(--night); --bg2:var(--night2); --surface:var(--night3); --print:var(--cream);
+  --ink:var(--cream); --accent:var(--eve); --live:var(--live-eve);
+  --inv:var(--cream); --on-inv:var(--black); --inv-accent:var(--day); --inv-live:var(--live-day);
+}
+/* derived tokens are re-declared wherever --ink changes so they recompute */
+:root,.sec--inv,.foot,.menu,.ticket,.card,.day--feat,.day--today,.tm{
+  --ink2:color-mix(in oklab,var(--ink) 74%,transparent);
+  --ink3:color-mix(in oklab,var(--ink) 65%,transparent);
+  --line:color-mix(in oklab,var(--ink) 15%,transparent);
+  --line2:color-mix(in oklab,var(--ink) 32%,transparent);
+}
+
+/* ================= BASE ================= */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 20px);overflow-x:clip}   /* with the root clipped too, the body's own clip holds: nothing can widen the page on a phone */
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-serif);font-size:clamp(1.0625rem,1rem + .24vw,1.1875rem);line-height:1.5;font-optical-sizing:auto;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+img,video,canvas,svg,iframe{display:block;max-width:100%}
+img{background:color-mix(in oklab,var(--ink) 7%,transparent)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;cursor:pointer}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0}
+h1,h2,h3{font-weight:300}
+ul,ol{padding:0;list-style:none}
+fieldset{border:0;padding:0;min-width:0}
+em{font-style:italic}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:var(--ink);color:var(--bg)}
+.wrap{width:100%;max-width:calc(var(--max) + 2*var(--pad));margin-inline:auto;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+/* the small voice: labels, clocks and anything set in capitals (the class keeps the name it has in concept 2's markup) */
+.mono,.label{font-family:var(--f-sans);font-size:.7rem;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.label{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em 1em;color:var(--ink2)}
+.label__n{color:var(--accent)}
+.ig__txt,.stack,.tile__body > *{min-width:0}
+.ic{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;background:var(--ink);color:var(--bg);padding:.8em 1.1em;font-family:var(--f-sans);font-size:.74rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.skip:focus{top:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* buttons + links: an action is a ruled box in capitals, a link is underlined text */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.75em;min-height:46px;padding:.2em 1.35em;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-family:var(--f-sans);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;white-space:nowrap;transition:background-color .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+.btn:hover{background:var(--accent);border-color:var(--accent)}
+.btn .ic{width:1.3em;height:1.3em;transition:translate .35s var(--ease)}
+.btn:hover .ic{translate:2px 0}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn--sm{min-height:40px;padding-inline:1.1em;font-size:.68rem}
+.link{display:inline-flex;align-items:center;gap:.4em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em;transition:color .25s}
+.link:hover{color:var(--accent)}
+.link .ic{width:.9em;height:.9em}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--accent);flex:none}
+.dot--hot,[data-live] .dateline .dot{background:var(--live);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 55%,transparent)}70%{box-shadow:0 0 0 .6em transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ================= NAV ================= */
+.nav{position:fixed;z-index:100;inset:0 0 auto 0;padding-top:env(safe-area-inset-top,0px);background:color-mix(in oklab,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .4s,background-color .4s}
+.nav.is-scrolled{border-bottom-color:var(--line);background:color-mix(in oklab,var(--bg) 94%,transparent)}
+.nav__in{display:flex;align-items:center;gap:clamp(12px,1.7vw,28px);height:var(--nav)}
+.nav__logo{display:block;flex:none;padding-block:6px}
+.nav__logo svg{height:34px;width:81px;fill:currentColor}
+.nav__links{display:flex;gap:clamp(14px,2.1vw,36px);margin-inline:auto}
+.nav__links a,.nav__loc,.nav__live,.nav__give,.nav__menu{font-family:var(--f-sans);font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.nav__links a{padding:1em 0;box-shadow:inset 0 -1px 0 transparent;transition:box-shadow .3s}
+.nav__links a:hover{box-shadow:inset 0 -1px 0 currentColor}
+.nav__loc{display:none;align-items:center;gap:.5em;padding:.8em 0;color:var(--ink2);transition:color .25s}
+.nav__loc:hover{color:var(--ink)}
+:root[data-region] .nav__loc{color:var(--accent)}
+@media (min-width:1180px){.nav__loc{display:inline-flex}}
+.nav__live{display:none;align-items:center;gap:.65em;min-height:38px;padding:0 .95em;border:1px solid var(--live);color:var(--live)}
+.nav__live .dot{background:var(--live);animation:pulse 2.4s infinite}
+[data-stream] .nav__live{display:inline-flex}
+.nav__give{display:inline-flex;align-items:center;min-height:38px;padding:0 1.35em;border:1px solid var(--ink);transition:background-color .3s,color .3s}
+.nav__give:hover{background:var(--ink);color:var(--bg)}
+.nav__menu{display:none;align-items:center;gap:.7em;min-height:38px;padding:0 1.05em;border:1px solid var(--ink);margin-left:auto}
+.nav__menu i{display:block;width:15px;height:7px;border-block:1px solid currentColor}
+@media (max-width:940px){.nav__links,.nav__give{display:none}.nav__menu{display:inline-flex}[data-stream] .nav__live{margin-left:auto}[data-stream] .nav__menu{margin-left:0}}
+
+.menu{--ink:var(--on-inv);--accent:var(--inv-accent);--bg:var(--inv);position:fixed;inset:0;z-index:120;background:var(--inv);color:var(--on-inv);padding:calc(92px + env(safe-area-inset-top,0px)) max(var(--pad),env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(var(--pad),env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:space-between;gap:28px;overflow:auto}
+.menu__close{position:absolute;top:calc(15px + env(safe-area-inset-top,0px));right:max(var(--pad),env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:.6em;min-height:38px;padding:0 1.05em;border:1px solid currentColor;font-family:var(--f-sans);font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.menu nav{border-top:1px solid var(--line)}
+.menu nav a{display:flex;align-items:baseline;gap:.5em;padding:.14em 0;border-bottom:1px solid var(--line);font-size:clamp(2.2rem,9.6vw,3.8rem);font-weight:300;letter-spacing:-.018em;line-height:1.2}
+.menu nav a span{width:2.6em;font-family:var(--f-sans);font-size:.7rem;letter-spacing:.12em;font-weight:600;color:var(--accent)}
+.menu__foot{display:flex;flex-wrap:wrap;gap:10px 24px}
+
+/* ================= HERO ================= */
+.hero{position:relative;padding:calc(var(--nav) + env(safe-area-inset-top,0px) + clamp(12px,2.4vh,28px)) 0 clamp(14px,2.2vh,26px)}
+/* a dateline, as under a masthead: who is greeting you, the day, the hour */
+.dateline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.4em 2em;padding:.9em 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);font-family:var(--f-sans);font-size:.7rem;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums lining-nums}
+.dateline__a{display:flex;align-items:center;gap:.85em;justify-self:start;color:var(--ink)}
+.dateline > :last-child{justify-self:end}
+.hero h1{margin-top:clamp(16px,3.2vh,40px);text-align:center;font-size:clamp(2.8rem,6.5vw,6rem);line-height:1;letter-spacing:-.024em;font-weight:300}
+.hero h1 em{color:var(--accent)}
+.ln{display:inline-block;animation:rise 1.3s var(--ease) backwards;animation-delay:calc(var(--i)*160ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(.16em)}}
+.fade{animation:fadeUp 1.1s var(--ease) backwards;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* three columns under the headline: the words, the globe, a postcard */
+.hero__trio{--stage:clamp(280px,min(33vw,46vh),500px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(22px,3.4vw,56px);align-items:center;margin-top:clamp(12px,2.4vh,30px)}
+.hero__lede{grid-column:1;grid-row:1/3;display:grid;justify-items:start;align-content:center}
+.hero__lede::before{content:"";width:44px;height:2px;margin-bottom:1.15em;background:var(--accent)}
+.hero__stage{display:contents}
+.hero__sub{max-width:31ch;min-height:5.7em;font-size:clamp(1.1rem,.98rem + .5vw,1.34rem);line-height:1.42}
+.hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:1.4em}
+.near{min-height:1.45em;max-width:34ch;margin-top:1em;color:var(--accent);font-family:var(--f-serif);font-size:1rem;font-style:italic;font-weight:400;line-height:1.4;letter-spacing:0;text-transform:none}
+
+/* the globe: a plate from an atlas, and a pin for every location */
+.globe{grid-column:2;grid-row:1/3;position:relative;width:var(--stage);aspect-ratio:1;touch-action:pan-y;
+  --g-base:var(--surface);--g-ink:var(--ink);--g-shade:#16171A;--g-shade-a:.15;--g-shade-on:night;--g-hatch-a:.5;--g-coast-a:.92;--g-grid-a:.13;--g-rim-a:.6}
+:root[data-daypart="night"] .globe{--g-shade:#EFEBE2;--g-shade-a:.1;--g-shade-on:day;--g-hatch-a:.5;--g-coast-a:.88;--g-grid-a:.15;--g-rim-a:.55}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;animation:globeIn 1.6s var(--ease) backwards}
+@keyframes globeIn{from{opacity:0}}
+.globe.is-drag canvas{cursor:grabbing}
+.globe__pins{position:absolute;inset:0;pointer-events:none;animation:fadeUp 1.1s var(--ease) .7s backwards}
+.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto}
+.pin.is-off{visibility:hidden}
+.pin::before{content:"";position:absolute;inset:-15px;border-radius:50%}
+.pin i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--g-base),0 0 0 3px var(--accent);transition:scale .4s var(--ease),background-color .3s}
+.pin span{position:absolute;left:12px;top:-9px;white-space:nowrap;font-family:var(--f-sans);font-size:.58rem;line-height:1;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:.5em .6em .45em;background:var(--bg);color:var(--ink);border:1px solid var(--ink);opacity:0;transition:opacity .35s;pointer-events:none}
+.pin[data-dir="l"] span{left:auto;right:12px}
+.pin[data-dir="tl"] span{left:auto;right:6px;top:-27px}
+.pin[data-dir="tr"] span{left:8px;top:-27px}
+.pin[data-dir="br"] span{left:8px;top:9px}
+.pin[data-dir="bl"] span{left:auto;right:6px;top:9px}
+.globe.is-zoom .pin span,.pin:hover span,.pin:focus-visible span,.pin.is-on span{opacity:1}
+.pin:hover i{scale:1.3}
+.pin:focus-visible{outline:none}
+.pin:focus-visible i{outline:2px solid var(--accent);outline-offset:5px}
+.pin.is-live i{background:var(--live);box-shadow:0 0 0 2px var(--g-base),0 0 0 3px var(--live);animation:ping 2.4s infinite}
+.pin.is-on{z-index:3}
+.pin.is-on i{scale:1.4}
+.pin.is-on span{background:var(--ink);color:var(--bg)}
+@keyframes ping{0%{box-shadow:0 0 0 2px var(--g-base),0 0 0 3px var(--live),0 0 0 3px color-mix(in srgb,var(--live) 60%,transparent)}70%{box-shadow:0 0 0 2px var(--g-base),0 0 0 3px var(--live),0 0 0 13px transparent}100%{box-shadow:0 0 0 2px var(--g-base),0 0 0 3px var(--live),0 0 0 3px transparent}}
+
+/* postcards: a neat pile, one from every location; the one on top is the one the globe is showing */
+.deck{grid-column:3;grid-row:1;justify-self:end;align-self:end;position:relative;width:min(100%,296px);height:max(280px,calc(var(--stage) - 76px));touch-action:pan-y}      /* the pile and its buttons stand as tall as the globe */
+.deck__stack{position:absolute;inset:30px 30px 0 0}
+.card{--ink:var(--black);--bg:var(--print);--accent:var(--day);--live:var(--live-day);position:absolute;inset:0;display:flex;flex-direction:column;background:var(--print);color:var(--black);border:1px solid var(--black);padding:0 10px;transition:transform .7s var(--ease),opacity .5s;animation:deal 1.1s var(--ease) backwards;animation-delay:calc(.45s + var(--i)*60ms);user-select:none;-webkit-user-select:none;will-change:transform}
+@keyframes deal{from{opacity:0;translate:0 14px}}
+.card.is-top{cursor:grab;touch-action:pan-y}
+.card.is-drag{cursor:grabbing}
+.card__tag{display:flex;align-items:center;gap:.7em;min-height:34px;font-family:var(--f-sans);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2);white-space:nowrap}
+.card__tag.is-hot{color:var(--live)}
+.card__tag.is-hot::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--live)}
+.card img{flex:1;min-height:0;width:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.card__cap{position:relative;padding:11px 0 9px}      /* the name has the line to itself, so the longest one fits the narrowest card */
+.card__cap em{display:block;font-size:1.55rem;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.card__go{position:absolute;right:0;bottom:100%;display:inline-flex;align-items:center;gap:.5em;min-height:30px;padding:0 .8em 0 .9em;background:var(--print);border:solid var(--black);border-width:1px 0 0 1px;font-family:var(--f-sans);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;transition:background-color .3s,color .3s}      /* what to do next: a notch cut into the photo's corner */
+.card__go::after{content:"";position:absolute;inset:-8px -6px -6px -8px}      /* a thumb's share */
+.card__go:hover{background:var(--black);color:var(--print)}
+.card__go--map,:root[data-region] .card__go--pick{display:none}
+:root[data-region] .card__go--map{display:inline-flex}
+.card__facts{display:grid;gap:2px;padding:9px 0 11px;border-top:1px solid var(--line);font-family:var(--f-sans);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2)}
+.deck__ctl{grid-column:3;grid-row:2;justify-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:min(100%,296px);margin-top:14px;font-family:var(--f-sans);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2)}
+.deck__ctl b{color:var(--ink);font-weight:700}
+.deck__btn{width:40px;height:40px;border:1px solid var(--ink);color:var(--ink);display:grid;place-items:center;transition:background-color .3s,color .3s}
+.deck__btn:hover{background:var(--ink);color:var(--bg)}
+.deck__hint{flex-basis:100%;color:var(--ink3);font-size:.64rem}
+@media (min-width:900px) and (max-height:770px){.deck__hint{display:none}}      /* a short window: the line of advice makes room for the board */
+
+/* the board: every location, always in view, each one a button. One ruled row, in the order Sunday arrives */
+.board{margin-top:clamp(16px,3vh,34px)}
+.board__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;color:var(--ink2)}
+.board__head b{font-weight:700;color:var(--ink)}
+.board__head i{font-style:normal}
+.board__all{display:inline-flex;align-items:center;flex:none;min-height:30px;padding:0 .9em;border:1px solid var(--line2);font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);white-space:nowrap;transition:background-color .3s,color .3s,border-color .3s}
+.board__all:hover{border-color:var(--ink)}
+.board__all[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board__row{display:flex;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.board__grid{flex:8;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.loc{position:relative;display:grid;grid-template-rows:auto 1fr;gap:5px;min-width:0;min-height:68px;padding:12px 12px 10px;border-right:1px solid var(--line);text-align:left;transition:background-color .3s}
+.loc::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.loc b{font-weight:400;font-size:clamp(.98rem,1.22vw,1.1rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.loc time,.loc small{align-self:end;font-family:var(--f-sans);font-size:.62rem;line-height:1.3;letter-spacing:.09em;text-transform:uppercase;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2);white-space:nowrap}
+.loc b small{display:block;margin-top:3px;color:var(--ink3)}
+.loc__dot{position:absolute;right:11px;bottom:13px;width:7px;height:7px;border-radius:50%;border:1px solid var(--ink3);transition:background-color .3s,border-color .3s}
+.loc:hover,.loc.is-peek{background:color-mix(in oklab,var(--ink) 5%,transparent)}
+.loc.is-peek .loc__dot{background:var(--ink);border-color:var(--ink)}
+.loc.is-live .loc__dot{background:var(--live);border-color:var(--live);animation:pulse 2.4s infinite}
+.loc[aria-pressed="true"]{background:var(--surface)}
+.loc[aria-pressed="true"]::before{transform:scaleX(1)}
+.loc[aria-pressed="true"] b{font-style:italic;color:var(--accent)}
+.loc[aria-pressed="true"] b small{color:var(--ink2)}
+.loc[aria-pressed="true"] .loc__dot{background:var(--accent);border-color:var(--accent)}
+.loc--online{flex:1.4;border-right:0}
+.loc--online b{white-space:normal}
+.loc--online .loc__dot{border-style:dashed}
+@media (max-width:1279px){                     /* two rows of four, and Online on a line of its own */
+  .board__row{display:block}
+  .board__grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .loc{border-bottom:1px solid var(--line)}
+  .board__grid .loc:nth-child(4n){border-right:0}
+  .loc--online{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:0;padding-block:13px;border-bottom:0}
+  .loc--online .loc__dot{top:50%;bottom:auto;margin-top:-4px}
+  .board__head i{display:none}
+}
+@media (max-width:899px){
+  .dateline{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .dateline__a,.dateline > :last-child{justify-self:center}
+  .hero h1{font-size:clamp(2.8rem,12vw,5rem)}
+  .hero__trio{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:26px;justify-items:center;margin-top:20px}
+  .hero__lede,.globe,.deck,.deck__ctl{grid-column:1;grid-row:auto}
+  .hero__lede{justify-items:center;text-align:center}
+  .hero__sub{min-height:0;max-width:34ch}
+  .hero__cta{justify-content:center}
+  .globe{width:min(100%,430px)}
+  .deck{justify-self:center;align-self:auto;width:min(80%,304px);height:auto;aspect-ratio:4/5.2}
+  .deck__ctl{justify-self:center;justify-content:center;width:auto;margin-top:-8px}
+  .deck__hint{text-align:center}
+}
+@media (max-width:560px){
+  .dateline > :last-child:not(:only-child){display:block}
+  .hero__cta{display:grid;gap:8px;width:min(100%,330px);margin-top:1.2em}      /* one above the other, both the same width */
+  .near:empty{display:none}
+  .board__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board__grid .loc:nth-child(4n){border-right:1px solid var(--line)}
+  .board__grid .loc:nth-child(2n){border-right:0}
+}
+
+/* ================= TICKER: the wire. Every location and where it is in its week, then what is coming up ================= */
+.ticker{position:relative;z-index:5;background:var(--bg2);border-block:1px solid var(--line);overflow:clip}
+.ticker__track{display:flex;width:max-content;animation:marq 96s linear infinite}
+.ticker:hover .ticker__track,.ticker:focus-within .ticker__track{animation-play-state:paused}
+.ticker__set{display:flex;padding-block:13px}
+.ticker a{display:inline-flex;align-items:baseline;gap:.75em;padding-inline:1.6em;border-right:1px solid var(--line2);font-size:1.04rem;font-style:italic;line-height:1.2;white-space:nowrap;transition:color .25s}
+.ticker a small{font-family:var(--f-sans);font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2)}
+.ticker a:hover{color:var(--accent)}
+.ticker a.is-hot small{display:inline-flex;align-items:center;gap:.6em;color:var(--live)}
+.ticker a.is-hot small::before{content:"";width:.62em;height:.62em;border-radius:50%;background:var(--live)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ================= SECTIONS: each one hangs from a rule, its label in the left column ================= */
+.sec{--sec:var(--bg);position:relative;background:var(--sec);padding-block:clamp(72px,9.4vw,140px)}
+.sec--alt{--sec:var(--bg2)}
+.sec--inv{--sec:var(--inv);--bg:var(--inv);--ink:var(--on-inv);--accent:var(--inv-accent);--live:var(--inv-live);--surface:color-mix(in oklab,var(--on-inv) 6%,var(--inv));--ring:var(--on-inv);--ring-a:.36;color:var(--ink)}
+.sec-head{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);column-gap:clamp(20px,3vw,48px);row-gap:12px;align-items:start;padding-top:16px;border-top:1px solid var(--ink);margin-bottom:clamp(30px,4.6vw,64px)}
+.sec-head--split{grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,3fr)}
+.sec-head .label{padding-top:.7em}
+.sec-head__note{align-self:end;padding-bottom:.4em;color:var(--ink2);font-size:1.06rem;font-style:italic;line-height:1.42}
+h2{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.022em;font-weight:300;text-wrap:balance}
+h2 em{color:var(--accent)}
+@media (max-width:860px){.sec-head,.sec-head--split{grid-template-columns:minmax(0,1fr)}.sec-head .label{padding-top:0}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    @keyframes rv{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  }
+}
+
+/* ================= PATHS: an index down the left, the answer beside it ================= */
+.paths{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);column-gap:clamp(20px,3vw,48px);align-items:start}
+.paths__body{min-width:0}
+.chips{position:sticky;top:calc(var(--nav) + 24px);display:grid;counter-reset:tab;border-top:1px solid var(--line)}
+.chip{display:grid;grid-template-columns:2.5em minmax(0,1fr) auto;align-items:baseline;padding:.8em 0;border-bottom:1px solid var(--line);text-align:left;font-size:1.22rem;line-height:1.2;color:var(--ink2);transition:color .3s}
+.chip::before{content:counter(tab,decimal-leading-zero);counter-increment:tab;font-family:var(--f-sans);font-size:.66rem;letter-spacing:.12em;font-weight:600;color:var(--ink3);transition:color .3s}
+.chip::after{content:"";align-self:center;width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .3s}
+.chip:hover{color:var(--ink)}
+.chip[aria-selected="true"]{color:var(--ink);font-style:italic}
+.chip[aria-selected="true"]::before{color:var(--accent)}
+.chip[aria-selected="true"]::after{opacity:1}
+.panel{padding-left:clamp(20px,3vw,48px);border-left:1px solid var(--line)}
+.panel__h{font-size:clamp(1.7rem,2.8vw,2.5rem);line-height:1.08;letter-spacing:-.016em;font-weight:300}
+.panel__h em{color:var(--accent)}
+.regnote{max-width:74ch;margin-bottom:20px;padding:.85em 1.1em;border:1px solid var(--line);border-left:2px solid var(--accent);color:var(--ink2);font-size:.98rem;line-height:1.45}
+.regnote b{color:var(--ink);font-weight:500}
+@media (max-width:900px){
+  .paths{grid-template-columns:minmax(0,1fr)}
+  .chips{position:static;display:flex;gap:0 24px;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad);border-top:0;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;display:inline-flex;gap:.55em;padding:.75em 0 .7em;border-bottom:2px solid transparent;font-size:1.1rem;white-space:nowrap;scroll-snap-align:start}
+  .chip::after{display:none}
+  .chip[aria-selected="true"]{border-bottom-color:var(--accent)}
+  .panel{padding:26px 0 0;border-left:0}
+  .regnote{margin:18px 0 0}
+}
+
+/* planner */
+.planner-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,3.6vw,56px);align-items:start}
+.planner{display:grid;gap:clamp(20px,2.4vw,30px)}
+.planner legend{display:flex;align-items:baseline;gap:.55em;padding:0;margin-bottom:12px;font-size:1.24rem;line-height:1.2}
+.num{font-style:italic;color:var(--accent)}
+.num::after{content:"."}
+.opts{display:flex;flex-wrap:wrap;align-items:center}
+.pill{position:relative;display:inline-flex;margin:0 -1px -1px 0}
+.opt input,.pill input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pill span{position:relative;display:block;padding:.95em 1.2em;border:1px solid var(--line2);font-family:var(--f-sans);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;line-height:1.2;font-variant-numeric:tabular-nums lining-nums;transition:background-color .3s,color .3s,border-color .3s}
+.pill:hover span{border-color:var(--ink);z-index:1}
+.pill:has(:checked) span{background:var(--ink);color:var(--bg);border-color:var(--ink);z-index:1}
+.pill:has([type="checkbox"]){margin-right:8px}      /* either/or choices share their rules; choices that can all be ticked stand apart */
+.pill:has([type="checkbox"]) span::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.7em;vertical-align:-.1em;border:1px solid currentColor}
+.pill:has([type="checkbox"]:checked) span::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ink)}
+.opt:has(:focus-visible),.pill:has(:focus-visible) span{outline:2px solid var(--accent);outline-offset:3px;z-index:2}
+.opts .mono{color:var(--ink2);margin-left:16px}
+.opts--loc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:12px;margin-top:14px}
+.opt{position:relative;display:grid;align-content:start;gap:3px;padding:8px 8px 12px;border:1px solid var(--line2);cursor:pointer;transition:border-color .3s,background-color .3s,box-shadow .3s}
+.opt img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}
+.opt__t{font-size:1.1rem;line-height:1.15;transition:color .3s}
+.opt__s{font-family:var(--f-sans);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;line-height:1.4;color:var(--ink2)}
+.opt:hover{border-color:var(--ink)}
+.opt:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--surface)}
+.opt:has(:checked) .opt__t{font-style:italic;color:var(--accent)}
+.opts--one{grid-template-columns:minmax(0,1fr)}
+.opts--one .opt{grid-template-columns:clamp(96px,22%,150px) minmax(0,1fr);align-content:center;align-items:center;gap:4px 16px;padding:8px}
+.opts--one .opt img{grid-row:span 2;margin:0}
+.opts--one .opt__t{align-self:end;font-size:1.16rem}
+.opts--one .opt__s{align-self:start}
+.fine{font-size:.96rem;color:var(--ink2);line-height:1.45}
+/* the ticket: an admission card, ruled twice round the edge */
+.ticket-col{display:grid;gap:16px}
+.ticket{--ink:var(--black);--bg:var(--print);--accent:var(--day);--live:var(--live-day);position:relative;background:var(--print);color:var(--black);border:1px solid var(--black);box-shadow:inset 0 0 0 5px var(--print),inset 0 0 0 6px color-mix(in srgb,var(--black) 30%,transparent)}
+.ticket.is-print{animation:print .9s var(--ease)}
+@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.ticket__main{padding:24px 26px 20px}
+.ticket__row{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ticket__date{margin-top:18px;color:var(--accent)}
+.ticket__time{font-size:clamp(3.7rem,6vw,5.2rem);line-height:.98;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+.ticket__time small{margin-left:.7em;font-family:var(--f-sans);font-size:.17em;letter-spacing:.14em;font-weight:600;vertical-align:1.1em}
+.ticket__place{margin-top:8px;font-size:1.65rem;line-height:1.1;font-style:italic}
+.ticket__addr{margin-top:2px;color:var(--ink2);font-size:.98rem}
+.ticket__stub{position:relative;padding:18px 26px 26px;border-top:1px dashed color-mix(in srgb,var(--black) 46%,transparent)}
+.ticket__facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.ticket__facts dt{font-family:var(--f-sans);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.ticket__facts dd{font-size:1.08rem;line-height:1.2}
+.ticket__notes{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem;line-height:1.4}
+.ticket__notes li{display:grid;grid-template-columns:auto 1fr;gap:.7em}
+.ticket__notes li::before{content:"—";color:var(--accent)}
+.ticket__notes button,.ticket__notes a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ticket__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ticket[data-empty]{--ink:inherit;--bg:inherit;background:transparent;color:var(--ink2);border:1px dashed var(--ink3);box-shadow:none}
+.ticket__ghost{display:grid;justify-items:start;gap:10px;padding:28px 26px 32px}
+.ticket__ghost b{font-size:1.6rem;font-weight:400;font-style:italic;line-height:1.1;color:var(--ink)}
+.ticket__ghost svg{width:30px;height:34px;fill:var(--ink3)}
+@media (max-width:1100px){.planner-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.opts--loc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* other panels */
+.duo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(22px,3.4vw,52px);align-items:start}
+.player{position:relative;aspect-ratio:16/9;overflow:clip;background:#0b0c0e}
+.player img,.player video,.player iframe{width:100%;height:100%;object-fit:cover;border:0}
+.player__play{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;gap:.7em;min-height:46px;padding:0 1.35em 0 1.1em;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1;transition:background-color .3s,color .3s}
+.player__play:hover{background:var(--accent);color:var(--bg)}
+.player__play .ic{width:1.3em;height:1.3em}
+.stack{display:grid;gap:12px;align-content:start}
+.stack > p{color:var(--ink2)}
+.rows{display:grid;margin-top:10px;border-bottom:1px solid var(--line)}
+.rows li{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:13px 0;border-top:1px solid var(--line)}
+.rows b{display:block;font-weight:500}
+.rows small{color:var(--ink2);font-size:.94rem}
+.trio{--gap:clamp(24px,3.4vw,52px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap)}      /* every column the same width; the rule between two sits in the gap */
+.mini{position:relative;display:flex;flex-direction:column}
+.mini + .mini::before{content:"";position:absolute;left:calc(var(--gap)/-2);top:0;bottom:0;border-left:1px solid var(--line)}
+.mini img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.mini > div{display:grid;gap:8px;padding-top:16px;align-content:start;flex:1}
+.mini h3{font-size:1.75rem;line-height:1.08;font-weight:400;transition:color .3s}
+.mini:hover h3{color:var(--accent)}
+.mini p:not(.label){color:var(--ink2);font-size:1rem;line-height:1.45}
+.mini .link{justify-self:start;margin-top:4px}
+.say{display:grid;gap:18px;justify-items:start;max-width:880px;padding-block:clamp(2px,1.4vw,18px)}
+.say__big{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.022em;font-weight:300}
+.say__big em{color:var(--accent)}
+.say > p:not(.say__big):not(.mono){font-size:1.16rem;color:var(--ink2);max-width:46ch}
+.say > .mono{color:var(--ink2)}
+.nums{display:flex;flex-wrap:wrap;border-block:1px solid var(--line)}
+.nums li{display:grid;gap:5px;max-width:23ch;padding:16px 30px 16px 0;margin-right:30px;border-right:1px solid var(--line);color:var(--ink2);font-size:.98rem;line-height:1.3}
+.nums li:last-child{margin-right:0;border-right:0}
+.nums b{font-size:clamp(2.2rem,3.8vw,3.2rem);line-height:1;letter-spacing:-.02em;font-weight:300;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
+@media (max-width:860px){
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr)}
+  .mini{flex-direction:row;gap:16px;padding:18px 0}
+  .mini:first-child{padding-top:0}
+  .mini + .mini{border-top:1px solid var(--line)}
+  .mini + .mini::before{display:none}
+  .mini img{width:38%;aspect-ratio:auto;align-self:stretch}
+  .mini > div{padding-top:0}
+  .nums li{max-width:none;flex:1 1 100%;margin-right:0;border-right:0;padding-right:0}
+  .nums li + li{border-top:1px solid var(--line)}
+}
+
+/* ================= THIS WEEK: a front page. Columns parted by rules, no boxes ================= */
+.bento{--g:clamp(16px,2.2vw,34px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.tile{position:relative;display:flex;flex-direction:column;min-width:0}
+.tile__body{display:grid;gap:10px;align-content:start;flex:1}
+.tile h3{font-size:clamp(1.5rem,2.1vw,2rem);line-height:1.1;letter-spacing:-.012em;font-weight:400;transition:color .3s}
+.tile h3 em{color:var(--accent)}
+a.tile:hover h3{color:var(--accent)}
+.tile p{color:var(--ink2)}
+.tile .label b{font-weight:700;color:var(--ink)}
+.tile--msg{grid-column:1/span 8;grid-row:1/span 2;padding-right:var(--g)}
+.tile--sun{grid-column:9/span 4;grid-row:1;padding:0 0 var(--g) var(--g);border-left:1px solid var(--line)}
+.tile--ig{grid-column:9/span 4;grid-row:2;padding:var(--g) 0 0 var(--g);border-left:1px solid var(--line)}
+.tile--ig::before{content:"";position:absolute;left:var(--g);right:0;top:0;border-top:1px solid var(--line)}
+.tile--verse,.tile--vision,.tile--pod{grid-row:3;margin-top:var(--g);padding-top:var(--g);border-top:1px solid var(--ink)}
+.tile--verse{grid-column:1/span 4;padding-right:var(--g)}
+.tile--vision{grid-column:5/span 5;padding-inline:var(--g);border-left:1px solid var(--line)}
+.tile--pod{grid-column:10/span 3;padding-left:var(--g);border-left:1px solid var(--line)}
+.msg__media{position:relative;flex:none;aspect-ratio:16/9;overflow:clip;background:#0b0c0e}
+.msg__media video,.msg__media iframe,.msg__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.tile--msg .tile__body{padding-top:20px}
+.tile--msg h3{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.03;letter-spacing:-.022em;font-weight:300}
+.series{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);margin-top:10px;border-top:1px solid var(--line)}
+.series a{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.7em 0;border-bottom:1px solid var(--line);font-size:1.02rem;line-height:1.25;transition:color .25s}
+.series a:hover{color:var(--accent)}
+.series small{flex:none;font-family:var(--f-sans);font-size:.62rem;letter-spacing:.11em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.tile--sun .tile__body{gap:16px}
+.sun__soon{display:grid;gap:16px}
+.count{display:flex;border-block:1px solid var(--line)}
+.count div{flex:1;display:grid;gap:5px;padding:14px 0 12px}
+.count div + div{padding-left:14px;border-left:1px solid var(--line)}
+.count b{font-size:clamp(2.4rem,4.1vw,3.7rem);line-height:1;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.count span{font-family:var(--f-sans);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.sun__when{font-size:1.32rem;font-style:italic;line-height:1.2;color:var(--ink) !important}
+.sun__live{display:none}
+[data-live] .sun__live{display:grid;gap:14px}
+[data-live] .sun__soon{display:none}
+.sun__big{font-size:clamp(2rem,3.4vw,3rem);line-height:1.05;letter-spacing:-.02em;font-weight:300;color:var(--ink) !important}
+.tile--sun .btn{justify-self:start}
+.tile--ig .tile__body{gap:16px}
+.fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fan img{width:100%;aspect-ratio:1;object-fit:cover}
+.ig__txt{display:grid;gap:10px}
+.ig__cap{font-style:italic;font-size:clamp(1.2rem,1.6vw,1.45rem);line-height:1.25;color:var(--ink) !important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tile--verse .tile__body{grid-template-rows:auto 1fr auto auto;align-content:stretch;gap:14px}
+.verse{font-size:clamp(2.1rem,3.3vw,3.1rem);line-height:1.06;letter-spacing:-.02em;font-weight:300;color:var(--ink) !important}
+.verse em{color:var(--accent)}
+.tile--verse .link{justify-self:start}
+.tile__img{position:relative;flex:none;aspect-ratio:16/9;margin-bottom:16px;overflow:clip;background:var(--bg2)}
+.tile__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale 1.4s var(--ease)}
+.tile:hover .tile__img img{scale:1.03}
+.tile--pod .tile__img{aspect-ratio:1/.82}
+.tile--pod .tile__img img{object-position:100% 92%;scale:1.42;transform-origin:100% 70%}
+.tile--pod:hover .tile__img img{scale:1.46}
+.tile--pod h3{font-size:clamp(1.3rem,1.7vw,1.6rem)}
+@media (max-width:1040px){
+  .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tile--msg,.tile--sun,.tile--ig,.tile--verse,.tile--vision,.tile--pod{grid-row:auto}
+  .tile--msg{grid-column:1/-1;padding-right:0}
+  .tile--sun,.tile--ig{margin-top:var(--g);padding-top:var(--g);border-top:1px solid var(--ink)}
+  .tile--sun{grid-column:1/span 3;padding-left:0;padding-right:var(--g);padding-bottom:0;border-left:0}
+  .tile--ig{grid-column:4/span 3}
+  .tile--ig::before{display:none}
+  .tile--verse{grid-column:1/span 3}
+  .tile--vision{grid-column:4/span 3;padding-right:0}
+  .tile--pod{grid-column:1/-1;flex-direction:row;gap:var(--g);padding-left:0;border-left:0}
+  .tile--pod .tile__img{width:34%;align-self:start;margin-bottom:0}
+}
+@media (max-width:680px){
+  .tile--sun,.tile--ig,.tile--verse,.tile--vision{grid-column:1/-1;padding-inline:0;border-left:0}
+  .series{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ================= CALENDAR: an almanac. A column for each day, Sundays in the day's ink ================= */
+.rail-ctl{display:flex;align-items:center;gap:8px;align-self:end;justify-self:end;padding-bottom:.4em}
+.rail-ctl .link{margin-left:14px}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:0 max(var(--pad),calc((100% - var(--max))/2)) 22px;scrollbar-width:none;cursor:grab}
+.rail::-webkit-scrollbar{display:none}
+.rail.is-drag{cursor:grabbing;scroll-snap-type:none}
+.rail.is-drag a{pointer-events:none}
+.day{flex:0 0 clamp(236px,21vw,284px);scroll-snap-align:start;display:flex;flex-direction:column;gap:22px;padding:18px clamp(16px,1.6vw,24px) 4px;border-top:1px solid var(--ink);border-left:1px solid var(--line);scroll-margin-left:var(--pad)}
+.day:first-child{padding-left:0;border-left:0}
+.day header{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4px 12px}
+.day__num{grid-row:span 2;font-size:clamp(3.9rem,5.6vw,5rem);line-height:.8;font-weight:300;letter-spacing:-.035em;font-variant-numeric:tabular-nums lining-nums}
+.day__num.is-sun{color:var(--accent)}
+.day__mo{align-self:end;line-height:1.35;color:var(--ink2)}
+.day__in{grid-column:1/-1;margin-top:12px;color:var(--accent)}
+.day > ul{display:grid}
+.day > ul > li > *{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line)}
+.day li strong{display:flex;justify-content:space-between;align-items:start;gap:10px;font-weight:500;font-size:1.12rem;line-height:1.2;transition:color .25s}
+.day li strong .ic{margin-top:.25em;opacity:.45;transition:opacity .25s}
+.day li a:hover strong{color:var(--accent)}
+.day li a:hover strong .ic{opacity:1}
+.day li span{font-size:.95rem;color:var(--ink2);line-height:1.4}
+.day li span b{font-weight:500;color:var(--ink)}
+.day--today,.day--today:first-child{--ink:var(--on-inv);--accent:var(--inv-accent);--bg:var(--inv);padding:18px clamp(16px,1.6vw,24px) 22px;border-top-color:var(--inv);background:var(--inv);color:var(--on-inv)}      /* today is the one column printed in reverse */
+.day--today .day__in{display:flex;align-items:center;gap:.7em;color:var(--ink)}
+.day--today + .day{border-left:0}
+.day--feat{--ink:var(--on-inv);--accent:var(--inv-accent);--bg:var(--inv);flex-basis:clamp(300px,48vw,640px);flex-direction:row;gap:0;padding:0;border:0;background:var(--inv);color:var(--on-inv)}
+.feat__media{flex:0 0 42%;position:relative;background:#0b0c0e}
+.feat__media video,.feat__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feat__body{flex:1;display:grid;gap:12px;align-content:center;padding:clamp(18px,2.2vw,30px)}
+.feat__body h3{font-size:clamp(1.8rem,2.8vw,2.6rem);line-height:1.05;letter-spacing:-.016em;font-weight:300}
+.feat__body h3 em{color:var(--accent)}
+.feat__body > p:not(.mono){color:var(--ink2);font-size:1rem;line-height:1.42}
+.feat__body .mono{color:var(--accent)}
+.times{display:flex;flex-wrap:wrap}
+.times li{margin:0 -1px -1px 0;padding:.65em .8em;border:1px solid var(--line2);font-family:var(--f-sans);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.feat__cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:6px}
+.feat__cta .mono{color:var(--ink2)}
+.day--feat + .day{border-left:0}
+.day--more{justify-content:center;align-items:flex-start;gap:14px}
+.day--more b{font-size:1.5rem;font-weight:300;font-style:italic;line-height:1.16}
+@media (max-width:760px){.day{flex-basis:72vw}.day--feat{flex-direction:column;flex-basis:84vw}.feat__media{flex:none;aspect-ratio:16/9}.feat__body > p:not(.mono){display:none}}
+
+/* ================= VISION ================= */
+.vision{overflow:clip}
+.vision__rings{position:absolute;right:-16%;top:50%;width:min(1040px,94vw);aspect-ratio:1;translate:0 -50%;pointer-events:none;opacity:.75}
+.vision .wrap{position:relative}
+.vision__label{padding-top:calc(16px + .7em);border-top:1px solid var(--ink)}
+.stmt{margin-top:clamp(20px,2.6vw,34px);max-width:20em;font-size:clamp(1.9rem,4.5vw,4.3rem);line-height:1.1;letter-spacing:-.022em;font-weight:300;text-wrap:pretty}
+.stmt em{color:var(--accent)}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .stmt{view-timeline:--stmt block}
+    .stmt .w{opacity:.18;animation:wordIn linear both;animation-timeline:--stmt;animation-range:cover calc(12% + var(--i)*1.5%) cover calc(22% + var(--i)*1.5%)}
+    @keyframes wordIn{to{opacity:1}}
+  }
+}
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(40px,6vw,88px);border-top:1px solid var(--line)}
+.proof li{display:grid;gap:10px;align-content:start;padding:clamp(18px,2.4vw,30px) clamp(16px,2.4vw,36px) 0}
+.proof li:first-child{padding-left:0}
+.proof li + li{border-left:1px solid var(--line)}
+.proof .mono{color:var(--ink2)}
+.proof b{font-size:clamp(2.6rem,5.2vw,4.8rem);line-height:.95;letter-spacing:-.028em;font-weight:300;font-variant-numeric:tabular-nums lining-nums;color:var(--accent)}
+.proof span{color:var(--ink2);max-width:26ch;line-height:1.35}
+.pastors{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:center;margin-top:clamp(56px,8vw,112px)}
+.frame{padding:10px;border:1px solid var(--line2)}
+.frame img{width:100%;aspect-ratio:600/377;object-fit:cover}
+.pastors__txt{display:grid;gap:14px;justify-items:start}
+.pastors__txt h3{font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.04;letter-spacing:-.022em;font-weight:300}
+.pastors__txt h3 em{color:var(--accent)}
+.pastors__txt p:not(.label){color:var(--ink2);font-size:1.12rem;max-width:46ch}
+.pastors__links{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:6px}
+@media (max-width:820px){
+  .vision__rings{opacity:.42}      /* behind a single column of words, the rings step back */
+  .proof{grid-template-columns:minmax(0,1fr)}
+  .proof li{padding:22px 0}
+  .proof li + li{border-left:0;border-top:1px solid var(--line)}
+  .pastors{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ================= NEXT STEPS ================= */
+.steps__row{--gap:clamp(24px,3vw,44px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gap)}
+.step{position:relative;display:grid;gap:12px;align-content:start}
+.step + .step::before{content:"";position:absolute;left:calc(var(--gap)/-2);top:0;bottom:0;border-left:1px solid var(--line)}
+.step__img{position:relative;aspect-ratio:4/4.6;overflow:clip}
+.step__img img{width:100%;height:100%;object-fit:cover;transition:scale 1.4s var(--ease)}
+.step:hover .step__img img{scale:1.03}
+.step__n{position:absolute;left:0;top:0;padding:.75em .95em .7em 0;background:var(--sec);color:var(--accent);font-family:var(--f-sans);font-size:.7rem;letter-spacing:.12em;font-weight:600;line-height:1}
+.step h3{margin-top:6px;font-size:clamp(1.5rem,2.1vw,2rem);line-height:1.1;letter-spacing:-.012em;font-weight:400;transition:color .3s}
+.step h3 em{color:var(--accent)}
+.step:hover h3{color:var(--accent)}
+.step p{color:var(--ink2);font-size:1rem;line-height:1.45}
+.step .link{justify-self:start}
+@media (max-width:900px){
+  .steps__row{--gap:28px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--pad));padding:0 var(--pad) 20px;scrollbar-width:none}
+  .steps__row::-webkit-scrollbar{display:none}
+  .step{flex:0 0 74%;scroll-snap-align:center}
+}
+
+/* ================= LOCATIONS: a timetable. Every gathering of one Sunday, on one clock ================= */
+.sl{border-top:1px solid var(--ink)}
+.sl__axis,.sl__row{display:grid;grid-template-columns:minmax(150px,.62fr) minmax(0,2.1fr) minmax(0,1.2fr);gap:0 clamp(14px,2.2vw,34px);align-items:center}
+.sl__axis{padding:12px 0 9px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.sl__ticks{position:relative;height:14px}
+.sl__ticks span{position:absolute;top:0;translate:-50% 0;font-family:var(--f-sans);font-size:.6rem;line-height:14px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.sl__ticks span.is-first{translate:0 0}
+.sl__ticks span.is-last{translate:-100% 0}
+.sl__row{position:relative;border-bottom:1px solid var(--line);transition:background-color .3s}
+.sl__row.is-sel{background:color-mix(in oklab,var(--ink) 4%,transparent)}
+.sl__row.is-sel::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:2px;background:var(--accent)}
+.sl__name{display:grid;gap:5px;justify-items:start;padding:16px 0 16px 16px;text-align:left}
+.sl__name b{font-size:clamp(1.3rem,1.8vw,1.65rem);line-height:1.05;font-weight:400;transition:color .25s}
+.sl__name small{font-family:var(--f-sans);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+button.sl__name:hover b{color:var(--accent)}
+.sl__row.is-sel .sl__name b{font-style:italic;color:var(--accent)}
+.sl__track{position:relative;align-self:stretch;min-height:58px}
+.sl__track s{position:absolute;top:0;bottom:0;width:1px;background:var(--line);text-decoration:none}
+.sl__track i{position:absolute;top:50%;height:24px;min-width:4px;margin-top:-12px;display:grid;place-items:center;overflow:hidden;background:var(--ink);color:var(--bg);font-family:var(--f-sans);font-size:.6rem;font-style:normal;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.sl__track i.is-done{background:var(--sec);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--ink3)}
+.sl__track i.is-live{background:var(--live);color:var(--bg)}
+.sl__row--online .sl__track i{background:var(--sec);color:var(--ink);box-shadow:none;border:1px dashed var(--ink)}
+.sl__row--online .sl__track i.is-done{color:var(--ink2);border-color:var(--ink3)}
+.sl__row--online .sl__track i.is-live{color:var(--live);border-color:var(--live)}
+.sl__track u{position:absolute;top:0;bottom:0;z-index:2;width:1px;margin-left:-.5px;background:var(--live);text-decoration:none}
+.sl__axis + .sl__row .sl__track u::before{content:"";position:absolute;left:-3px;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--live)}
+.sl__meta{display:grid;gap:3px;padding:14px 12px 14px 0;font-size:.95rem;line-height:1.36;color:var(--ink2)}
+.sl__meta b{color:var(--ink);font-weight:500}
+.sl__meta > span:not(.sl__links) a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.sl__meta > span:not(.sl__links) a:hover{color:var(--accent)}
+.sl__links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;color:var(--ink)}
+.sl__key{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:var(--ink2)}
+.sl__key span{display:inline-flex;align-items:center;gap:.7em}
+.sl__key i{display:inline-block;width:22px;height:10px;background:var(--ink)}
+.sl__key i.is-done{background:transparent;box-shadow:inset 0 0 0 1px var(--ink3)}
+.sl__key i.is-live{background:var(--live)}
+@media (max-width:900px){
+  .sl__axis,.sl__row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 16px;align-items:start}
+  .sl__axis > :first-child,.sl__axis > :last-child{display:none}
+  .sl__axis > .sl__ticks,.sl__row .sl__track{grid-column:1/-1}
+  .sl__row .sl__track{order:3;min-height:44px}
+  .sl__name{padding:14px 0 12px 14px}
+  .sl__meta{padding:14px 0 12px}
+}
+@media (max-width:520px){
+  .sl__axis,.sl__row{grid-template-columns:minmax(0,1fr)}
+  .sl__name{padding-bottom:0}
+  .sl__meta{padding:8px 0 10px 14px}
+  .sl__ticks span.is-odd{display:none}      /* a phone has room for every fourth hour */
+  .sl__track i{height:20px;margin-top:-10px;font-size:0}                  /* and the bars are too slim to hold a time: the line above each has them */
+}
+
+/* ================= FOOTER: the colophon ================= */
+.foot{--ink:var(--cream);--accent:var(--eve);--bg:var(--coal);position:relative;background:var(--coal);color:var(--cream);padding:clamp(56px,7vw,100px) 0 84px}
+.foot__top{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.6fr));gap:clamp(28px,4vw,64px)}
+.foot__logo{width:min(250px,56vw);height:auto;fill:currentColor}
+.foot__tag{margin-top:18px;color:var(--accent);font-family:var(--f-serif);font-size:1.4rem;font-style:italic;font-weight:300;line-height:1.2;letter-spacing:0;text-transform:none}
+.foot__contact{display:grid;gap:3px;margin-top:20px;color:var(--ink2);font-size:.98rem}
+.foot__contact a{transition:color .25s}
+.foot__contact a:hover{color:var(--accent)}
+.foot__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.foot h3{margin-bottom:14px;font-family:var(--f-sans);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.foot__col a{display:block;padding:.3em 0;transition:color .25s}
+.foot__col a:hover{color:var(--accent)}
+.foot__regions{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-top:clamp(36px,4.6vw,60px);padding-top:20px;border-top:1px solid var(--line)}
+.foot__regions span{color:var(--ink2)}
+.foot__regions a{font-family:var(--f-serif);font-size:1.1rem;font-style:italic;font-weight:400;letter-spacing:0;text-transform:none;transition:color .25s}
+.foot__regions a:hover{color:var(--accent)}
+.foot__base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink2);font-size:.92rem}
+.foot__base a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+@media (max-width:860px){.foot__top{grid-template-columns:repeat(2,minmax(0,1fr))}.foot__brand{grid-column:1/-1}}
+@media (max-width:940px){.foot{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}}
+
+/* ================= MOBILE DOCK ================= */
+.dock{position:fixed;z-index:95;inset:auto 0 0 0;display:none;padding-bottom:env(safe-area-inset-bottom,0px);background:color-mix(in oklab,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--ink)}
+.dock a{flex:1;display:grid;justify-items:center;gap:5px;padding:10px 6px 9px;border-left:1px solid var(--line);font-family:var(--f-sans);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1}
+.dock a .ic{width:19px;height:19px}
+.dock a:first-child{border-left:0;background:var(--ink);color:var(--bg)}
+@media (max-width:940px){.dock{display:flex}}
+
+/* ================= TIME MACHINE (concept demo control, not part of the site) ================= */
+.tm{--ink:var(--cream);--bg:var(--coal);position:fixed;z-index:110;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;justify-items:start;gap:8px;max-width:min(420px,calc(100vw - 28px));font-family:var(--f-sans);font-size:.66rem;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums lining-nums}
+/* At rest the button is a small stamp in the page margin, a clock over the word "Time", so it covers nothing.
+   It opens out to its full label under the pointer, while its panel is open, and for as long as a time is being previewed. */
+.tm__tag{background:var(--cream);color:var(--coal);padding:.3em .6em;font-weight:700}
+.tm__toggle{display:grid;justify-items:center;gap:4px;min-width:44px;min-height:44px;padding:7px 5px 6px;background:var(--coal);color:var(--cream);border:1px dashed color-mix(in srgb,var(--cream) 55%,transparent);font-size:.5rem;line-height:1;text-transform:uppercase;letter-spacing:.1em}
+.tm__toggle .ic{width:18px;height:18px}
+.tm__toggle b{font-weight:600;color:var(--eve)}
+.tm__lbl i{font-style:normal}
+.tm__tag,.tm__lbl i,.tm__toggle b{display:none}
+.tm__toggle:is(:hover,:focus-visible,[aria-expanded="true"]),.tm.is-sim .tm__toggle{display:inline-flex;align-items:center;gap:.75em;padding:0 1em;font-size:.66rem}
+.tm__toggle:is(:hover,:focus-visible,[aria-expanded="true"]) :is(.tm__tag,.tm__lbl i,b),.tm.is-sim .tm__toggle :is(.tm__tag,.tm__lbl i,b){display:inline}
+.tm.is-sim .tm__toggle{border-style:solid;border-color:var(--live-eve)}
+.tm.is-sim .tm__toggle b{color:var(--live-eve)}
+.tm__panel{display:grid;gap:12px;padding:16px;background:var(--coal);color:var(--cream);border:1px dashed color-mix(in srgb,var(--cream) 55%,transparent)}
+.tm__panel p{font-family:var(--f-serif);font-size:.98rem;font-weight:400;letter-spacing:0;line-height:1.4;color:color-mix(in srgb,var(--cream) 86%,transparent)}
+.tm__panel p.mono{font-family:var(--f-sans);font-size:.62rem;font-weight:600;letter-spacing:.14em;color:var(--eve)}
+.tm__chips{display:flex;flex-wrap:wrap}
+.tm__chips button{position:relative;margin:0 -1px -1px 0;padding:.7em .9em;border:1px solid color-mix(in srgb,var(--cream) 30%,transparent);text-transform:uppercase;letter-spacing:.09em;transition:background-color .25s,color .25s}
+.tm__chips button:hover{border-color:var(--cream);z-index:1}
+.tm__chips button[aria-pressed="true"]{background:var(--cream);color:var(--coal);border-color:var(--cream);z-index:1}
+.tm__week{display:grid;grid-template-columns:auto repeat(7,minmax(30px,40px));gap:6px;align-items:center}
+.tm__when{padding-right:4px;text-transform:uppercase;letter-spacing:.09em;white-space:nowrap;color:color-mix(in srgb,var(--cream) 72%,transparent)}
+.tm__sw{height:36px;background:var(--paper);color:var(--day);box-shadow:inset 0 -5px 0 var(--day);font-weight:700}   /* each swatch carries its own day (data-dow), so it shows that day's ink */
+.tm__sw--night{background:var(--night);color:var(--eve);box-shadow:inset 0 -5px 0 var(--eve),inset 0 0 0 1px color-mix(in srgb,var(--cream) 30%,transparent)}
+.tm__sw[aria-pressed="true"]{outline:2px solid var(--cream);outline-offset:2px}
+@media (max-width:1380px){      /* where the margin is too narrow for the stamp: closed, it is a tab on the page's edge, so it never sits on the words */
+  .tm{left:env(safe-area-inset-left,0px);max-width:min(434px,calc(100vw - 14px))}
+  .tm__panel,.tm__toggle{margin-left:14px}
+  .tm:not(.is-sim) .tm__toggle[aria-expanded="false"]{position:relative;display:grid;justify-items:center;gap:6px;width:16px;min-width:0;min-height:0;margin-left:0;padding:8px 0;border-left:0;font-size:.5rem}
+  .tm:not(.is-sim) .tm__toggle[aria-expanded="false"] .ic{width:10px;height:10px}
+  .tm:not(.is-sim) .tm__toggle[aria-expanded="false"] .tm__lbl{writing-mode:vertical-rl}
+  .tm:not(.is-sim) .tm__toggle[aria-expanded="false"] :is(.tm__tag,.tm__lbl i,b){display:none}
+  .tm:not(.is-sim) .tm__toggle[aria-expanded="false"]::after{content:"";position:absolute;inset:-10px -18px -10px 0}      /* the thumb's share */
+}
+@media (max-width:940px){.tm{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}}      /* above the dock */
+@media (max-width:400px){.tm .tm__toggle:is(:hover,:focus-visible,[aria-expanded="true"]) span.tm__tag,.tm.is-sim .tm__toggle span.tm__tag{display:none}}      /* the narrowest phones: the bar keeps to one line */
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;scroll-behavior:auto !important}
+  .ticker{overflow-x:auto}
+  .ticker__track{animation:none}
+  .ticker__set[aria-hidden]{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="logo" viewBox="0 0 248.83 104.26"><path d="M70.8 3.32H4v82.96h16.28v14.69h66.79V18.01H70.8V3.32zM5.68 84.61V5h63.44v13.01H20.28v66.6H5.68zm63.44-15.48H37.4V19.68h31.72v49.45zM85.4 19.68v79.61H21.96V86.28H70.8v-66.6h14.6zM108.9 94.23c-2.97 0-5.06-2.48-5.06-5.66v-.07c0-3.09 2.09-5.6 5.06-5.6 2.03 0 3.42.97 4.63 2.48l4.42-3.42c-1.88-2.6-4.66-4.42-8.99-4.42-6.42 0-11.17 4.85-11.17 11.02v.06c0 6.33 4.88 10.96 10.93 10.96 4.69 0 7.39-2.03 9.39-4.79l-4.42-3.15c-1.28 1.56-2.58 2.59-4.79 2.59zM239.12 77.96v7.94h-7.55v-7.94h-5.87v21.2h5.87v-8.05h7.55v8.05h5.87v-21.2zM210.94 94.23c-2.97 0-5.06-2.48-5.06-5.66v-.07c0-3.09 2.09-5.6 5.06-5.6 2.03 0 3.42.97 4.63 2.48l4.42-3.42c-1.88-2.6-4.66-4.42-8.99-4.42-6.42 0-11.17 4.85-11.17 11.02v.06c0 6.33 4.88 10.96 10.93 10.96 4.69 0 7.39-2.03 9.39-4.79l-4.42-3.15c-1.28 1.56-2.58 2.59-4.79 2.59zM163.78 89.89c0 2.97-1.54 4.36-3.91 4.36-2.36 0-3.91-1.45-3.91-4.51V77.96H150v11.9c0 6.63 3.79 9.69 9.81 9.69 6.03 0 9.93-3 9.93-9.84V77.96h-5.97v11.93zM137.08 85.9h-7.55v-7.94h-5.87v21.2h5.87v-8.05h7.55v8.05h5.87v-21.2h-5.87zM195.08 85.26v-.06c0-2.09-.64-3.72-1.88-4.93-1.42-1.45-3.66-2.3-6.9-2.3h-10.02v21.2h5.87v-6.42h2.57l4.27 6.42h6.78l-5.06-7.39c2.64-1.13 4.37-3.28 4.37-6.52zm-5.91.37c0 1.54-1.15 2.51-3.15 2.51h-3.88v-5.09h3.85c1.97 0 3.18.85 3.18 2.51v.07zM244.96 56.78H219.6v-9.81h17.87v-9.14H219.6v-9.48h25.03v-9.14h-35.24v46.72h35.57zM132.13 56.58h-19.95V19.21H101.9v46.72h30.23zM194.03 38.5H175.9v-9.95h25.29v-9.34h-35.57v46.72h10.28V47.84h18.13zM143.67 19.21h10.28v46.72h-10.28z"/></symbol>
+  <symbol id="mark" viewBox="0 0 91 104.26"><path d="M70.8 3.32H4v82.96h16.28v14.69h66.79V18.01H70.8V3.32zM5.68 84.61V5h63.44v13.01H20.28v66.6H5.68zm63.44-15.48H37.4V19.68h31.72v49.45zM85.4 19.68v79.61H21.96V86.28H70.8v-66.6h14.6z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.6.6 0 0 0 .9.5l10-6.2a.6.6 0 0 0 0-1L9.4 5.3a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.7 6.5-11A6.5 6.5 0 0 0 5.500 10c0 5.3 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.500v4M15.5 3.500v4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.500s-7.2-4.4-7.2-9.8A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.200 2.500c0 5.400-7.200 9.800-7.200 9.800z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3.200 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="nav__logo" href="#top" aria-label="The Life Church, home"><svg viewBox="0 0 248.83 104.26" aria-hidden="true"><use href="#logo"/></svg></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#start" data-go="new">Visit</a>
+      <a href="#steps">Get involved</a>
+      <a href="#calendar">Events</a>
+      <a href="#week">Watch</a>
+      <a href="#vision">Vision</a>
+      <a href="#locations">Locations</a>
+    </nav>
+    <a class="nav__loc" href="#top" title="Choose a location"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="nav-loc">All locations</span></a>
+    <a class="nav__live" href="https://www.youtube.com/@TheLifeChurchMemphis/streams" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span>Live now</a>
+    <a class="nav__give" href="#start" data-go="give">Give</a>
+    <button class="nav__menu" id="menu-btn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <button class="menu__close" id="menu-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
+  <nav aria-label="Menu">
+    <a href="#start" data-go="new"><span>01</span>Visit</a>
+    <a href="#steps"><span>02</span>Get involved</a>
+    <a href="#calendar"><span>03</span>Events</a>
+    <a href="#week"><span>04</span>Watch</a>
+    <a href="#vision"><span>05</span>Vision</a>
+    <a href="#locations"><span>06</span>Locations</a>
+    <a href="#start" data-go="give"><span>07</span>Give</a>
+  </nav>
+  <div class="menu__foot">
+    <a class="link" href="https://thelifechurch.com/me" target="_blank" rel="noopener">My Life Church</a>
+    <a class="link" href="https://thelifechurch.com/get-involved/care/prayer/" target="_blank" rel="noopener">Prayer</a>
+    <a class="link" href="https://www.instagram.com/thelifechurchmemphis/" target="_blank" rel="noopener">Instagram</a>
+    <a class="link" href="https://www.youtube.com/channel/UC4KpnE-3YtF-Mn_0WVz4dhQ" target="_blank" rel="noopener">YouTube</a>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="dateline fade"><span class="dateline__a"><span class="dot" aria-hidden="true"></span><span id="dl-greet">One church</span></span><span id="dl-date">8 regions · 10 locations</span><span id="dl-time">4 continents</span></p>
+    <h1 id="hero-h"><span class="ln" style="--i:0">One church.</span> <span class="ln" style="--i:1"><em>Many locations.</em></span></h1>
+
+    <div class="hero__trio">
+      <div class="hero__lede">
+        <p class="hero__sub fade" style="--d:320" id="hero-sub">Eight regions on four continents, and one Sunday that starts in Johannesburg and rolls west. Pick the door closest to you.</p>
+        <div class="hero__cta fade" style="--d:420" id="hero-cta">
+          <button type="button" class="btn" data-near>Find my nearest<svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+          <a class="btn btn--ghost" href="https://www.youtube.com/@TheLifeChurchMemphis/streams" target="_blank" rel="noopener">Watch online<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+        <p class="near mono" id="near-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="hero__stage">
+        <div class="globe" id="globe">
+          <canvas aria-hidden="true"></canvas>
+          <div class="globe__pins" role="group" aria-label="Locations on the globe"></div>
+        </div>
+        <div class="deck is-away" id="deck" role="group" aria-roledescription="carousel" aria-label="A postcard from each location">
+          <div class="deck__stack"></div>
+        </div>
+        <div class="deck__ctl fade" style="--d:900">
+          <button class="deck__btn" id="deck-prev" aria-label="Previous location"><svg class="ic" style="rotate:180deg" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <span><b id="deck-i">01</b> / <span id="deck-n">08</span></span>
+          <button class="deck__btn" id="deck-next" aria-label="Next location"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <span class="deck__hint">Spin the globe · flick the cards</span>
+          <span class="sr" aria-live="polite" id="deck-live"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="board fade" style="--d:520">
+      <p class="board__head mono"><span><b id="board-label">Pick a location</b><i> · in the order Sunday arrives</i></span><button type="button" class="board__all" id="board-all" aria-pressed="true">All locations</button></p>
+      <div class="board__row">
+        <div class="board__grid" id="board" role="group" aria-label="Locations, in the order Sunday reaches them. The time shown is the local time there now."></div>
+        <a class="loc loc--online" href="https://www.youtube.com/@TheLifeChurchMemphis/streams" target="_blank" rel="noopener"><span class="loc__dot" aria-hidden="true"></span><b>Online, wherever you are</b><small id="online-when">Sundays · live on YouTube</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" role="region" aria-label="Coming up">
+  <div class="ticker__track" id="ticker"></div>
+</div>
+
+<!-- ============ PATHS ============ -->
+<section class="sec" id="start">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <p class="label"><span class="label__n">01</span>Start here</p>
+      <h2>What brings you <em>here</em> today?</h2>
+    </header>
+
+    <div class="paths">
+      <div class="chips" role="tablist" aria-label="Choose what you’re looking for" aria-orientation="vertical">
+        <button class="chip" role="tab" id="tab-new" data-path="new" aria-controls="panel-new" aria-selected="true">I’m new here</button>
+        <button class="chip" role="tab" id="tab-watch" data-path="watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1">Watch a message</button>
+        <button class="chip" role="tab" id="tab-kids" data-path="kids" aria-controls="panel-kids" aria-selected="false" tabindex="-1">I’ve got kids</button>
+        <button class="chip" role="tab" id="tab-people" data-path="people" aria-controls="panel-people" aria-selected="false" tabindex="-1">Find my people</button>
+        <button class="chip" role="tab" id="tab-prayer" data-path="prayer" aria-controls="panel-prayer" aria-selected="false" tabindex="-1">I need prayer</button>
+        <button class="chip" role="tab" id="tab-give" data-path="give" aria-controls="panel-give" aria-selected="false" tabindex="-1">I want to give</button>
+      </div>
+
+      <div class="paths__body">
+        <p class="regnote" id="regnote" hidden></p>
+
+        <!-- new here: visit planner -->
+        <div class="panel" id="panel-new" role="tabpanel" aria-labelledby="tab-new" data-path="new">
+          <div class="planner-grid">
+            <form class="planner" id="planner">
+              <h3 class="panel__h">Your first Sunday, <em>in a few taps.</em></h3>
+              <!-- the choices are filled in by the script, for whichever location is chosen -->
+              <fieldset>
+                <legend><span class="num">1</span>Where?</legend>
+                <div class="opts opts--reg" id="pl-regions"></div>
+                <div class="opts opts--loc" id="pl-places" hidden></div>
+              </fieldset>
+              <fieldset id="pl-when" hidden>
+                <legend><span class="num">2</span>When?</legend>
+                <div class="opts" id="pl-times"></div>
+              </fieldset>
+              <fieldset id="pl-who" hidden>
+                <legend><span class="num">3</span>Who’s coming?</legend>
+                <div class="opts" id="pl-flags"></div>
+              </fieldset>
+              <p class="fine" style="max-width:52ch">What it’s like, at every location: passionate worship and an encouraging, practical message from the Bible. Most people dress casual, and you’ll be out in about 90 minutes.</p>
+            </form>
+            <div class="ticket-col">
+              <div class="ticket" id="ticket" data-empty aria-live="polite">
+                <div class="ticket__ghost"><svg viewBox="0 0 91 104.26" aria-hidden="true"><use href="#mark"/></svg><b>Your Sunday prints here.</b><span>Pick a location and we’ll fill in the rest.</span></div>
+              </div>
+              <p class="fine">No sign-up needed to visit. Want someone to meet you at the door? <a class="link" href="https://thelifechurch.com/visit-us/" target="_blank" rel="noopener">Let us know you’re coming<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- watch -->
+        <div class="panel" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-path="watch" hidden>
+          <div class="duo">
+            <div class="player" id="watch-player">
+              <img src="https://img.youtube.com/vi/s9nhAlhiTOo/maxresdefault.jpg" alt="Pastor Anna VanBlaricom preaching “A Legacy Worth Sharing”" loading="lazy">
+              <a class="player__play" data-play href="https://www.youtube.com/watch?v=s9nhAlhiTOo" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play message</a>
+            </div>
+            <div class="stack">
+              <p class="label"><span data-msg-stamp>Latest message</span></p>
+              <h3 class="panel__h" data-msg-title>A Legacy Worth <em>Sharing</em></h3>
+              <p data-msg-meta>Anna VanBlaricom · Sunday, Nov 29 · Legacy series</p>
+              <ul class="rows">
+                <li><span><b>Live every Sunday</b><small>9 + 11 AM CT on YouTube</small></span><a class="link" href="https://www.youtube.com/@TheLifeChurchMemphis/streams" target="_blank" rel="noopener">Open the stream<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+                <li><span><b>En español</b><small>Domingos a las 11 AM</small></span><a class="link" href="https://www.youtube.com/@TheLifeChurchEspanol/streams" target="_blank" rel="noopener">YouTube en Español<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+                <li><span><b>Past messages</b><small>The Legacy series and more</small></span><a class="link" href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">Browse all<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- kids -->
+        <div class="panel" id="panel-kids" role="tabpanel" aria-labelledby="tab-kids" data-path="kids" hidden>
+          <div class="trio">
+            <a class="mini" href="https://thelifechurch.com/get-involved/kids/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2026/07/KidsLife-newJuly26.jpg" alt="A Kids Life leader holding a smiling baby" loading="lazy" style="object-position:28% 40%"><div><p class="label">6 weeks – 5th grade</p><h3>Kids Life</h3><p>Age-specific nursery and school-age classes, happening during the service. Check them in on your way to a seat.</p><span class="link">Meet Kids Life<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+            <a class="mini" href="https://thelifechurch.com/get-involved/youth/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2026/10/ASP-Axis2.jpg" alt="Three students smiling at Axis" loading="lazy"><div><p class="label">Grades 6 – 12</p><h3>Axis</h3><p>A high-energy worship experience every Wednesday night during the school year, 7 to 9 PM.</p><span class="link">See Axis<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+            <a class="mini" href="https://thelifechurch.com/get-involved/college/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2026/09/visit-us-grid5.jpg" alt="Young adults smiling at the welcome counter" loading="lazy"><div><p class="label">Ages 18 – 25</p><h3>College</h3><p>Monthly College Nights with worship, teaching and plenty of time to hang out. <span data-next="College Night"></span></p><span class="link">College at Life Church<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+          </div>
+        </div>
+
+        <!-- people -->
+        <div class="panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people" data-path="people" hidden>
+          <div class="trio">
+            <a class="mini" href="https://thelifechurch.com/get-involved/life-groups/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2026/07/LifeGroup-newJuly26.jpg" alt="Three women talking over coffee" loading="lazy"><div><p class="label">All week, all over town</p><h3>Life Groups</h3><p>Get to know other people in church and build community with others heading in the same direction.</p><span class="link">Find a group<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+            <a class="mini" href="https://thelifechurch.com/get-involved/discovery/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2024/12/DiscoveryNS-3-1200px.jpg" alt="Three volunteers holding a sign that reads Discovery this way" loading="lazy" style="object-position:50% 30%"><div><p class="label">Start here</p><h3>Discovery</h3><p>Learn more about the church and how you can be part of all that God is doing here. <span data-next="Discovery"></span></p><span class="link">Join Discovery<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+            <a class="mini" href="https://thelifechurch.com/get-involved/local-outreach/" target="_blank" rel="noopener"><img src="https://thelifechurch.com/wp-content/uploads/2026/07/Outreach-newJuly26.jpg" alt="Volunteers in red shirts building together" loading="lazy"><div><p class="label">Serve Memphis</p><h3>Local Outreach</h3><p>The church exists to make an impact beyond its four walls. <span data-next="FeedMemphis Pop-Up Grocery"></span></p><span class="link">Ways to serve<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span></div></a>
+          </div>
+        </div>
+
+        <!-- prayer -->
+        <div class="panel" id="panel-prayer" role="tabpanel" aria-labelledby="tab-prayer" data-path="prayer" hidden>
+          <div class="say">
+            <p class="say__big">You don’t have to <em>carry it alone.</em></p>
+            <p>Whatever this week looks like, we’d be honored to pray with you.</p>
+            <div class="hero__cta" style="margin-top:0">
+              <a class="btn" href="https://thelifechurch.com/get-involved/care/prayer/" target="_blank" rel="noopener">Share a prayer request<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+              <a class="btn btn--ghost" href="https://thelifechurch.com/get-involved/care/" target="_blank" rel="noopener">Care &amp; support<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- give -->
+        <div class="panel" id="panel-give" role="tabpanel" aria-labelledby="tab-give" data-path="give" hidden>
+          <div class="say">
+            <p class="say__big">Generosity <em>moves life forward.</em></p>
+            <p>Each year, The Life Church invests over two million dollars into outreach and missions, both locally and internationally.</p>
+            <p class="mono">In 2025</p>
+            <ul class="nums">
+              <li><b>1,026</b>water baptisms</li>
+              <li><b>21</b>states sent students to a sold-out Axis Conference</li>
+              <li><b>2nd</b>prison location launched</li>
+            </ul>
+            <div class="hero__cta" style="margin-top:0">
+              <a class="btn" href="https://thelifechurch.com/give/" target="_blank" rel="noopener">Give now<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+              <a class="btn btn--ghost" href="https://thelifechurch.com/me/giving" target="_blank" rel="noopener">My giving<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THIS WEEK ============ -->
+<section class="sec sec--alt" id="week">
+  <div class="wrap">
+    <header class="sec-head sec-head--split rv">
+      <p class="label"><span class="label__n">02</span><span id="issue">This week</span></p>
+      <h2>Fresh <em>this week.</em></h2>
+      <p class="sec-head__note">New every week. Some weeks, new every day.</p>
+    </header>
+
+    <div class="bento">
+      <article class="tile tile--msg rv">
+        <div class="msg__media" id="msg-media">
+          <video muted loop playsinline preload="none" poster="https://img.youtube.com/vi/s9nhAlhiTOo/maxresdefault.jpg" data-src="https://thelifechurch.com/wp-content/uploads/2026/11/Message-Loop.mp4" aria-label="Clips from Sunday’s message"></video>
+          <a class="player__play" data-play href="https://www.youtube.com/watch?v=s9nhAlhiTOo" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play message</a>
+        </div>
+        <div class="tile__body">
+          <p class="label"><span class="dot" aria-hidden="true"></span><b data-msg-stamp>Latest message</b></p>
+          <h3 data-msg-title>A Legacy Worth <em>Sharing</em></h3>
+          <p data-msg-meta>Anna VanBlaricom · Sunday, Nov 29 · Legacy series</p>
+          <div class="series" id="series">
+            <a href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">A Legacy of Strength<small>Nov 22</small></a>
+            <a href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">A Legacy That Lives On<small>Nov 15</small></a>
+            <a href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">A Legacy of Hope<small>Nov 8</small></a>
+            <a href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">All messages<small>↗</small></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile tile--sun rv">
+        <div class="tile__body">
+          <div class="sun__soon">
+            <p class="label"><b id="sun-label">This Sunday</b></p>
+            <div class="count" data-countdown aria-hidden="true">
+              <div><b data-cd="d">0</b><span>days</span></div><div><b data-cd="h">00</b><span>hrs</span></div><div><b data-cd="m">00</b><span>min</span></div><div><b data-cd="s">00</b><span>sec</span></div>
+            </div>
+            <div>
+              <p class="sun__when" id="sun-when">Sunday</p>
+              <p id="sun-where">Eight regions, one Sunday</p>
+            </div>
+            <a class="btn" id="sun-btn" href="#locations">See every location<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="sun__live">
+            <p class="label"><span class="dot dot--hot" aria-hidden="true"></span><b id="sun-live-label">Live now</b></p>
+            <p class="sun__big" id="sun-live">The gathering is on.</p>
+            <p id="sun-live-sub">Happening right now.</p>
+            <a class="btn" id="sun-live-btn" href="https://www.youtube.com/@TheLifeChurchMemphis/streams" target="_blank" rel="noopener">Join the stream<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile tile--ig rv">
+        <div class="tile__body">
+          <div class="fan" aria-hidden="true">
+            <img src="https://thelifechurch.com/wp-content/uploads/sb-instagram-feed-images/902949013_18649701424030208_5548574081374672357_nfull.webp" alt="" loading="lazy">
+            <img src="https://thelifechurch.com/wp-content/uploads/sb-instagram-feed-images/934481632_2246884736250992_5973736910660398315_nfull.webp" alt="" loading="lazy">
+            <img src="https://thelifechurch.com/wp-content/uploads/sb-instagram-feed-images/933670724_18651732190030208_5523039092899494695_nfull.webp" alt="" loading="lazy">
+          </div>
+          <div class="ig__txt">
+            <p class="label"><b data-ago="1795983123000">Latest</b>&nbsp;· Instagram</p>
+            <p class="ig__cap">“Ending the month and our Legacy series on a high note. Thanks for spending your Sunday with us!”</p>
+            <a class="link" style="justify-self:start" href="https://www.instagram.com/thelifechurchmemphis/" target="_blank" rel="noopener">@thelifechurchmemphis<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile tile--verse rv">
+        <div class="tile__body">
+          <p class="label">Planted here since 1996</p>
+          <p class="verse">They will stay <em>fresh and green.</em></p>
+          <p class="mono">Psalm 92:14</p>
+          <a class="link" href="https://www.bible.com/organizations/9116bd6a-b964-4fbd-951d-d630c9523fce" target="_blank" rel="noopener">Read along with our Bible plans<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+      </article>
+
+      <a class="tile tile--vision rv" href="https://thelifechurch.com/vision/" target="_blank" rel="noopener">
+        <div class="tile__img"><img src="https://thelifechurch.com/wp-content/uploads/2026/10/HSL.png" alt="Watercolor rendering of the planned Global Hub and Next Generation building" loading="lazy"></div>
+        <div class="tile__body">
+          <p class="label"><b>Vision 2027</b>&nbsp;· Featured initiative</p>
+          <h3>Global Hub &amp; <em>Next Generation</em> Building Project</h3>
+          <span class="link" style="justify-self:start">See the vision<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+        </div>
+      </a>
+
+      <a class="tile tile--pod rv" href="https://www.accessmore.com/pd/Leadership-in-Black-and-White" target="_blank" rel="noopener">
+        <div class="tile__img"><img src="https://thelifechurch.com/wp-content/uploads/2024/11/LeadershipBW-1080X1080.jpg" alt="The two hosts of Leadership in Black and White" loading="lazy"></div>
+        <div class="tile__body">
+          <p class="label"><b>Podcast</b></p>
+          <h3>Leadership in Black &amp; White</h3>
+          <span class="link" style="justify-self:start">Listen<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALENDAR ============ -->
+<section class="sec" id="calendar">
+  <div class="wrap">
+    <header class="sec-head sec-head--split rv">
+      <p class="label"><span class="label__n">03</span>On the calendar · Memphis</p>
+      <h2>What’s <em>next.</em></h2>
+      <div class="rail-ctl">
+        <button class="deck__btn" id="rail-prev" aria-label="Earlier dates"><svg class="ic" style="rotate:180deg" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <button class="deck__btn" id="rail-next" aria-label="Later dates"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <a class="link" href="https://thelifechurch.com/events/" target="_blank" rel="noopener">All events<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+    </header>
+  </div>
+  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Upcoming events, scrollable"></div>
+</section>
+
+<!-- ============ VISION ============ -->
+<section class="sec sec--inv vision" id="vision">
+  <canvas class="vision__rings" id="rings2" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="label vision__label"><span class="label__n">04</span>Who we are</p>
+    <p class="stmt" id="stmt">We are <em>one church</em> in many locations – <em>dynamic,</em> Spirit‑filled and diverse – <em>serving</em> people, developing <em>leaders</em> and <em>impacting</em> generations.</p>
+
+    <ul class="proof" aria-label="In 2025">
+      <li class="rv"><p class="mono">Serving people · 2025</p><b data-count="500000" data-suffix="+">500,000+</b><span>meals served in the Memphis area to families in need</span></li>
+      <li class="rv"><p class="mono">Developing leaders · 2025</p><b data-count="1000" data-suffix="+">1,000+</b><span>pastors served through Make Room</span></li>
+      <li class="rv"><p class="mono">Impacting generations · 2025</p><b data-count="20680">20,680</b><span>people made a Fresh Start</span></li>
+    </ul>
+
+    <div class="pastors">
+      <div class="frame rv"><img src="https://thelifechurch.com/wp-content/uploads/2024/12/Siebelings-600px.jpg" alt="Pastors John and Leslie Siebeling" loading="lazy"></div>
+      <div class="pastors__txt rv">
+        <p class="label">Our pastors</p>
+        <h3>John &amp; Leslie <em>Siebeling</em></h3>
+        <p>Founders and senior pastors of The Life Church. After serving three years as missionaries in Kenya, they returned to the United States in 1996 with a vision to start a diverse, life-giving church.</p>
+        <div class="pastors__links">
+          <a class="link" href="https://thelifechurch.com/about-us/our-pastors/" target="_blank" rel="noopener">Meet our pastors<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a class="link" href="https://thelifechurch.com/about-us/vision-and-values/" target="_blank" rel="noopener">Vision and values<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a class="link" href="https://thelifechurch.com/about-us/what-we-believe/" target="_blank" rel="noopener">What we believe<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEXT STEPS ============ -->
+<section class="sec sec--alt" id="steps">
+  <div class="wrap">
+    <header class="sec-head sec-head--split rv">
+      <p class="label"><span class="label__n">05</span>Next steps</p>
+      <h2>There’s always a <em>next step.</em></h2>
+      <p class="sec-head__note">Want to keep moving forward in life? Find yours here.</p>
+    </header>
+    <div class="steps__row">
+      <a class="step rv" href="https://thelifechurch.com/get-involved/fresh-start/" target="_blank" rel="noopener">
+        <div class="step__img"><img src="https://thelifechurch.com/wp-content/uploads/2024/12/WEB-A-400px.jpg" alt="A woman laughing with joy as friends celebrate with her" loading="lazy"><span class="step__n">01</span></div>
+        <h3>Make a <em>Fresh Start</em></h3><p>A new beginning with God starts with one decision.</p><span class="link">Start here<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+      </a>
+      <a class="step rv" href="https://thelifechurch.com/get-involved/life-groups/" target="_blank" rel="noopener">
+        <div class="step__img"><img src="https://thelifechurch.com/wp-content/uploads/2024/12/WEB-C-400px.jpg" alt="Two men talking over coffee in the lobby" loading="lazy"><span class="step__n">02</span></div>
+        <h3>Build <em>Life-Giving</em> Relationships</h3><p>Life Groups turn a big church into people who know your name.</p><span class="link">Find a group<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+      </a>
+      <a class="step rv" href="https://thelifechurch.com/get-involved/discovery/" target="_blank" rel="noopener">
+        <div class="step__img"><img src="https://thelifechurch.com/wp-content/uploads/2024/12/DiscoveryNS-3-1200px.jpg" alt="Volunteers holding a Discovery this way sign" loading="lazy" style="object-position:50% 30%"><span class="step__n">03</span></div>
+        <h3>Discover <em>Your Purpose</em></h3><p>Discovery shows you the church and where you fit in it. <span data-next="Discovery"></span></p><span class="link">Join Discovery<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+      </a>
+      <a class="step rv" href="https://thelifechurch.com/get-involved/local-outreach/" target="_blank" rel="noopener">
+        <div class="step__img"><img src="https://thelifechurch.com/wp-content/uploads/2023/07/impact.jpg" alt="Volunteers carrying groceries at an outreach" loading="lazy"><span class="step__n">04</span></div>
+        <h3>Impact <em>the World</em></h3><p>Make a difference beyond the four walls, in Memphis and around the globe.</p><span class="link">Ways to serve<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCATIONS ============ -->
+<section class="sec" id="locations">
+  <div class="wrap">
+    <header class="sec-head sec-head--split rv">
+      <p class="label"><span class="label__n">06</span>Every location</p>
+      <h2>One Sunday, <em>around the world.</em></h2>
+      <p class="sec-head__note" id="sl-note">It starts in Johannesburg and ends in New York.</p>
+    </header>
+    <div class="sl rv" id="sl"></div>
+    <p class="sl__key mono" id="sl-key"></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <svg class="foot__logo" viewBox="0 0 248.83 104.26" role="img" aria-label="Life Church"><use href="#logo"/></svg>
+        <p class="foot__tag mono">Moving life forward</p>
+        <p class="foot__contact"><span>PO Box 2913, Cordova, TN 38088</span><a href="tel:+19017510095">901.751.0095</a><a href="mailto:info@thelifechurch.com">info@thelifechurch.com</a></p>
+        <div class="foot__cta">
+          <a class="btn btn--sm" href="https://thelifechurch.com/subscribe/" target="_blank" rel="noopener">Subscribe to our newsletter<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <a class="btn btn--sm btn--ghost" href="https://thelifechurch.com/me" target="_blank" rel="noopener">My Life Church<svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+        </div>
+      </div>
+      <div class="foot__col">
+        <h3>Next steps</h3>
+        <a href="https://thelifechurch.com/visit-us/" target="_blank" rel="noopener">Visit us</a>
+        <a href="https://thelifechurch.com/get-involved/fresh-start/" target="_blank" rel="noopener">Fresh Start</a>
+        <a href="https://thelifechurch.com/get-involved/water-baptism/" target="_blank" rel="noopener">Water Baptism</a>
+        <a href="https://thelifechurch.com/get-involved/discovery/" target="_blank" rel="noopener">Discovery</a>
+        <a href="https://thelifechurch.com/get-involved/life-groups/" target="_blank" rel="noopener">Life Groups</a>
+        <a href="https://thelifechurch.com/get-involved/leadership/" target="_blank" rel="noopener">Leadership</a>
+      </div>
+      <div class="foot__col">
+        <h3>Ministries</h3>
+        <a href="https://thelifechurch.com/get-involved/kids/" target="_blank" rel="noopener">Kids</a>
+        <a href="https://thelifechurch.com/get-involved/youth/" target="_blank" rel="noopener">Youth</a>
+        <a href="https://thelifechurch.com/get-involved/college/" target="_blank" rel="noopener">College</a>
+        <a href="https://thelifechurch.com/get-involved/local-outreach/" target="_blank" rel="noopener">Local Outreach</a>
+        <a href="https://thelifechurch.com/get-involved/global-missions/" target="_blank" rel="noopener">Global Missions</a>
+        <a href="https://thelifechurch.com/get-involved/care/" target="_blank" rel="noopener">Care &amp; Support</a>
+      </div>
+      <div class="foot__col">
+        <h3>About</h3>
+        <a href="https://thelifechurch.com/regions/" target="_blank" rel="noopener">Locations</a>
+        <a href="https://thelifechurch.com/about-us/vision-and-values/" target="_blank" rel="noopener">Vision and Values</a>
+        <a href="https://thelifechurch.com/about-us/what-we-believe/" target="_blank" rel="noopener">What We Believe</a>
+        <a href="https://thelifechurch.com/watch/" target="_blank" rel="noopener">Watch</a>
+        <a href="https://thelifechurch.com/conferences/" target="_blank" rel="noopener">Conferences</a>
+        <a href="https://thelifechurch.com/music/" target="_blank" rel="noopener">Music</a>
+      </div>
+    </div>
+    <p class="foot__regions mono">
+      <span>One church · many locations</span>
+      <a href="https://thelifechurch.co.za/visit-us/" target="_blank" rel="noopener">South Africa</a>
+      <a href="https://thelifechurch.it/vieni-a-trovarci/" target="_blank" rel="noopener">Italy</a>
+      <a href="https://thelifechurchma.com/visit-us/" target="_blank" rel="noopener">Massachusetts</a>
+      <a href="https://thelifechurchnewyork.com/visit-us/" target="_blank" rel="noopener">New York</a>
+      <a href="https://thelifechurch.cl/visitanos/" target="_blank" rel="noopener">Santiago</a>
+      <a href="https://thelifechurch.com/visit-us/" target="_blank" rel="noopener">Memphis</a>
+      <a href="https://thelifechurchnashville.com/visit-us/" target="_blank" rel="noopener">Nashville</a>
+      <a href="https://thelifechurchdcmetro.com/visit-us/" target="_blank" rel="noopener">DC Metro</a>
+    </p>
+    <div class="foot__base">
+      <span>© 2026 The Life Church. <a href="https://www.youtube.com/channel/UC4KpnE-3YtF-Mn_0WVz4dhQ" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.facebook.com/thelifechurch/" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/thelifechurchmemphis/" target="_blank" rel="noopener">Instagram</a> · <a href="https://thelifechurch.com/privacy" target="_blank" rel="noopener">Privacy</a></span>
+      <span class="mono">Homepage concept 3 · not the live site</span>
+    </div>
+  </div>
+</footer>
+
+<!-- mobile dock -->
+<nav class="dock" aria-label="Quick actions">
+  <a href="#start" data-go="new"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Visit</a>
+  <a href="#week"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Watch</a>
+  <a href="#calendar"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Events</a>
+  <a href="#start" data-go="give"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Give</a>
+</nav>
+
+<!-- concept demo control (not part of the site) -->
+<aside class="tm" id="tm" aria-label="Concept demo: time machine">
+  <div class="tm__panel" id="tm-panel" hidden>
+    <p class="mono">Concept demo · not part of the site</p>
+    <p>This homepage keeps the time of the location you pick, and your own clock until you pick one. Jump around the week to watch the globe’s daylight, the ink, the line under the headline and every location’s Sunday move on their own.</p>
+    <div class="tm__chips" role="group" aria-label="Preview a moment in the week">
+      <button data-tm="now" aria-pressed="true">Right now</button>
+      <button data-tm="1,8,0" aria-pressed="false">Mon 8 AM</button>
+      <button data-tm="3,16,10" aria-pressed="false">Wed 4 PM</button>
+      <button data-tm="6,21,0" aria-pressed="false">Sat 9 PM</button>
+      <button data-tm="0,3,0" aria-pressed="false">Sun 3 AM</button>
+      <button data-tm="0,7,30" aria-pressed="false">Sun 7:30 AM</button>
+      <button data-tm="0,9,20" aria-pressed="false">Sun 9:20 AM</button>
+      <button data-tm="0,10,40" aria-pressed="false">Sun 10:40 AM</button>
+      <button data-tm="0,14,0" aria-pressed="false">Sun 2 PM</button>
+    </div>
+    <p class="mono">An ink for every day</p>
+    <div class="tm__week" role="group" aria-label="Preview each day’s ink, by day and by night">
+      <span class="tm__when">1 PM</span>
+      <button class="tm__sw" data-dow="sun" data-tm="0,13,0" aria-pressed="false" aria-label="Sunday at 1 PM">Su</button>
+      <button class="tm__sw" data-dow="mon" data-tm="1,13,0" aria-pressed="false" aria-label="Monday at 1 PM">Mo</button>
+      <button class="tm__sw" data-dow="tue" data-tm="2,13,0" aria-pressed="false" aria-label="Tuesday at 1 PM">Tu</button>
+      <button class="tm__sw" data-dow="wed" data-tm="3,13,0" aria-pressed="false" aria-label="Wednesday at 1 PM">We</button>
+      <button class="tm__sw" data-dow="thu" data-tm="4,13,0" aria-pressed="false" aria-label="Thursday at 1 PM">Th</button>
+      <button class="tm__sw" data-dow="fri" data-tm="5,13,0" aria-pressed="false" aria-label="Friday at 1 PM">Fr</button>
+      <button class="tm__sw" data-dow="sat" data-tm="6,13,0" aria-pressed="false" aria-label="Saturday at 1 PM">Sa</button>
+      <span class="tm__when">9 PM</span>
+      <button class="tm__sw tm__sw--night" data-dow="sun" data-tm="0,21,0" aria-pressed="false" aria-label="Sunday at 9 PM">Su</button>
+      <button class="tm__sw tm__sw--night" data-dow="mon" data-tm="1,21,0" aria-pressed="false" aria-label="Monday at 9 PM">Mo</button>
+      <button class="tm__sw tm__sw--night" data-dow="tue" data-tm="2,21,0" aria-pressed="false" aria-label="Tuesday at 9 PM">Tu</button>
+      <button class="tm__sw tm__sw--night" data-dow="wed" data-tm="3,21,0" aria-pressed="false" aria-label="Wednesday at 9 PM">We</button>
+      <button class="tm__sw tm__sw--night" data-dow="thu" data-tm="4,21,0" aria-pressed="false" aria-label="Thursday at 9 PM">Th</button>
+      <button class="tm__sw tm__sw--night" data-dow="fri" data-tm="5,21,0" aria-pressed="false" aria-label="Friday at 9 PM">Fr</button>
+      <button class="tm__sw tm__sw--night" data-dow="sat" data-tm="6,21,0" aria-pressed="false" aria-label="Saturday at 9 PM">Sa</button>
+    </div>
+  </div>
+  <button class="tm__toggle" id="tm-toggle" aria-expanded="false" aria-controls="tm-panel" title="Time machine (concept demo)"><span class="tm__tag">Concept</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="tm__lbl">Time<i> machine</i></span><b id="tm-now">now</b></button>
+</aside>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ic = id => `<svg class="ic" aria-hidden="true"><use href="#${id}"/></svg>`;
+const pad2 = n => String(n).padStart(2, '0');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const setText = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
+const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* ---------------- content (in production these come from YouTube, Instagram and the events calendar) ---------------- */
+const SITE = 'https://thelifechurch.com';
+const U = SITE + '/wp-content/uploads/';
+const IG = U + 'sb-instagram-feed-images/';
+const L = {
+  streams: 'https://www.youtube.com/@TheLifeChurchMemphis/streams',
+  es: 'https://www.youtube.com/@TheLifeChurchEspanol/streams',
+  ig: 'https://www.instagram.com/thelifechurchmemphis/',
+  watch: SITE + '/watch/'
+};
+const MESSAGE = { date: [2026, 11, 29], title: 'A Legacy Worth <em>Sharing</em>', plain: 'A Legacy Worth Sharing', speaker: 'Anna VanBlaricom', series: 'Legacy', yt: 's9nhAlhiTOo' };
+const YT_THUMB = 'https://img.youtube.com/vi/' + MESSAGE.yt + '/maxresdefault.jpg';
+const YT_WATCH = 'https://www.youtube.com/watch?v=' + MESSAGE.yt;
+const ARTIFACT = false;   /* a build for claude.ai flips this, because other sites cannot be embedded there */
+const EMBED = !ARTIFACT && /^https?:$/.test(location.protocol);
+
+/* Every place the church meets. Names, addresses, times and links come from each location's own Visit page (read 1 Dec 2026).
+   Map links are the location's own where its page has one; the two without one search for the street address instead.
+   Memphis has an exact position for each of its three locations. The other seven are placed by city, which is all the globe needs.
+   The list is written in the order Sunday reaches them; where two start at the same moment, the earlier one in this list goes first. */
+const MAPS = 'https://www.google.com/maps/';
+const findOnMap = q => MAPS + 'search/?api=1&query=' + encodeURIComponent(q);
+const REGIONS = [
+  { id: 'za', name: 'South Africa', city: 'Johannesburg', spot: 'Johannesburg', hello: 'Johannesburg', cont: 'Africa', tz: 'Africa/Johannesburg', zone: 'SAST', lat: -25.96, lon: 28.01, dir: 'r',
+    times: [[8, 30], [10, 30]], where: 'at Riversands Outlet Park in Johannesburg', welcome: ['New Here area', 'a free cappuccino'],
+    img: U + '2024/02/SA-800x450-1.jpg', alt: 'Johannesburg from above, with a cable bridge across the rail yards',
+    site: 'https://thelifechurch.co.za/visit-us/', host: 'thelifechurch.co.za', yt: 'https://www.youtube.com/channel/UCI2iArrSm8jTObE21naWzkg',
+    places: [{ id: 'za', name: 'South Africa', venue: 'Riversands Outlet Park', sub: 'Riversands Outlet Park, Johannesburg', addr: 'Riversands Outlet Park, Century Boulevard, Johannesburg', map: findOnMap('Riversands Outlet Park, Century Boulevard, Johannesburg') }] },
+  { id: 'it', name: 'Italy', city: 'Florence', spot: 'Florence', hello: 'Firenze', lang: 'it', cont: 'Europe', tz: 'Europe/Rome', zone: 'Italy time', lat: 43.789, lon: 11.229, dir: 'r',
+    times: [[10, 0], [11, 30]], where: 'on Via di Novoli in Florence', note: 'The 10 AM service is in English.', tag: '10 AM in English',
+    img: U + '2024/01/ITA_Region_Image.jpeg', alt: 'Florence at sunset, with the Duomo on the skyline',
+    site: 'https://thelifechurch.it/vieni-a-trovarci/', host: 'thelifechurch.it', yt: 'https://www.youtube.com/channel/UCrMgnGg0QhVH6Yc59l1HOog',
+    places: [{ id: 'it', name: 'Italy', venue: 'Florence', sub: 'Via di Novoli, Florence', addr: 'Via di Novoli 2, 50127 Firenze', map: findOnMap('Via di Novoli 2, 50127 Firenze') }] },
+  { id: 'ma', name: 'Massachusetts', city: 'Fitchburg, MA', spot: 'Massachusetts', hello: 'Massachusetts', cont: 'North America', tz: 'America/New_York', zone: 'ET', lat: 42.6, lon: -71.82, dir: 'tr',
+    times: [[8, 15], [10, 0], [11, 45]], where: 'in Fitchburg, Massachusetts', welcome: ['Info area', 'a free gift'], students: 'Students in grades 6–12 join the service on Sundays. Axis meets Wednesday nights.',
+    img: U + '2024/01/MA_Region_Image.jpeg', alt: 'The Boston skyline beyond a rooftop garden',
+    site: 'https://thelifechurchma.com/visit-us/', host: 'thelifechurchma.com', yt: 'https://www.youtube.com/channel/UCOUq7L7JnH12nHfDifJvWhA',
+    places: [{ id: 'ma', name: 'Massachusetts', venue: 'Fitchburg', sub: 'Ashby State Rd, Fitchburg', addr: '839 Ashby State Rd., Fitchburg, Massachusetts', map: MAPS + 'place/839+Ashby+State+Rd,+Fitchburg,+MA+01420/data=!4m2!3m1!1s0x89e3e7860ebf5d67:0x9c8863eb90abe468' }] },
+  { id: 'ny', name: 'New York', city: 'Mamaroneck, NY', spot: 'New York', hello: 'New York', cont: 'North America', tz: 'America/New_York', zone: 'ET', lat: 40.9510027, lon: -73.7342658, dir: 'r',
+    times: [[8, 30], [10, 0], [11, 30], [13, 0], [17, 0]], where: 'in Mamaroneck, New York', welcome: ['New Here area', 'a free gift'], students: 'Students in grades 6–12 join the service on Sundays. Axis meets Wednesday nights.',
+    img: U + '2024/01/NY_Region_Image.jpg', alt: 'The New York skyline at sunset',
+    site: 'https://thelifechurchnewyork.com/visit-us/', host: 'thelifechurchnewyork.com', yt: 'https://www.youtube.com/@TheLifeChurchNewYork/streams',
+    places: [{ id: 'ny', name: 'New York', venue: 'Mamaroneck', sub: 'Mamaroneck Ave, Mamaroneck', addr: '275 Mamaroneck Ave, Mamaroneck, New York', map: 'https://goo.gl/maps/ZrG7kqhSJbdyVk4z6' }] },
+  { id: 'cl', name: 'Santiago', city: 'Las Condes, Chile', spot: 'Santiago', hello: 'Santiago', lang: 'es', cont: 'South America', tz: 'America/Santiago', zone: 'Chile time', lat: -33.415, lon: -70.601, dir: 'l',
+    times: [[10, 30], [12, 15]], where: 'at The Ritz-Carlton in Las Condes',
+    img: U + '2024/01/Chile_Region_Image.jpeg', alt: 'Santiago’s skyline with the Andes behind it',
+    site: 'https://thelifechurch.cl/visitanos/', host: 'thelifechurch.cl', yt: 'https://www.youtube.com/channel/UCjzyK3e4KjUckYceKY8hw2A',
+    places: [{ id: 'cl', name: 'Santiago', venue: 'The Ritz-Carlton', sub: 'The Ritz-Carlton, Las Condes', addr: 'Hotel The Ritz-Carlton, El Alcalde 15, Las Condes', map: 'https://maps.app.goo.gl/Rv4SHcxCi42AAgcY8' }] },
+  { id: 'memphis', name: 'Memphis', city: 'Tennessee · 3 locations', spot: 'Memphis', hello: 'Memphis', cont: 'North America', tz: 'America/Chicago', zone: 'CT', lat: 35.159, lon: -89.859, dir: 'l', dur: 90,
+    times: [[9, 0], [11, 0]], where: 'at Houston Levee, Highland and Austin Peay, and live online', welcome: ['New Here area', 'a free gift'], students: 'Students in grades 6–12 sit together in the auditorium. Axis meets Wednesday nights.',
+    img: U + '2023/07/the-life-church-SuggestLocation_Header_MemphisBridge.jpg', alt: 'The Memphis skyline through the steel trusses of a river bridge', pos: '62% 50%',
+    site: SITE + '/visit-us/', host: 'thelifechurch.com', yt: L.streams,
+    /* map links are the church's own Google Maps place links, taken from the current Visit Us page */
+    places: [
+      { id: 'hl', name: 'Houston Levee', sub: 'Eads, TN', addr: '650 Houston Hill Rd, Eads, TN', lat: 35.1112891, lon: -89.7277246, img: U + '2026/10/houston-levee-04-building-entrance.jpg', pos: '50% 62%', map: MAPS + 'place/The+Life+Church+-+Houston+Levee/@35.1112891,-89.7277246,17z/data=!3m1!4b1!4m6!3m5!1s0x887f98c4c971e459:0x7bb2ce083792557e!8m2!3d35.1112891!4d-89.7277246!16s%2Fg%2F1tj_5_dz?entry=ttu' },
+      { id: 'hi', name: 'Highland', sub: 'Memphis, TN', addr: '255 N Highland St, Memphis, TN', lat: 35.1386749, lon: -89.9454278, img: U + '2026/10/04-building-entrance.jpg', pos: '50% 40%', map: MAPS + 'place/The+Life+Church+-+Highland/@35.1386749,-89.9480027,17z/data=!3m1!4b1!4m6!3m5!1s0x887f813830ef30d5:0xb42db63ac2ba852f!8m2!3d35.1386749!4d-89.9454278!16s%2Fg%2F11b66hy1zx?entry=ttu' },
+      { id: 'ap', name: 'Austin Peay', sub: 'Raleigh, TN', addr: '3683 Austin Peay Hwy, Raleigh, TN', lat: 35.2259514, lon: -89.9050845, img: U + '2026/10/austin-peay-04-building-entrance.jpg', pos: '40% 55%', map: MAPS + 'place/The+Life+Church+-+Austin+Peay/@35.2259514,-89.9076594,17z/data=!3m1!4b1!4m6!3m5!1s0x887f7897eae8992d:0x3ae4804dbbe8be22!8m2!3d35.2259514!4d-89.9050845!16s%2Fg%2F1tdh4mmz?entry=ttu' },
+      { id: 'on', online: true, name: 'Online', sub: 'Live on YouTube', addr: 'Streaming live on YouTube', img: U + '2025/03/Worship_Easter2025.jpg' }
+    ] },
+  { id: 'nashville', name: 'Nashville', city: 'Tennessee', spot: 'Nashville', hello: 'Nashville', cont: 'North America', tz: 'America/Chicago', zone: 'CT', lat: 36.0754104, lon: -86.9235507, dir: 'tl',
+    times: [[9, 0], [10, 45]], where: 'on Belle Forest Circle in Nashville', welcome: ['New Here area', 'a free gift'],
+    img: U + '2024/04/Nashville-Web-800x450-1.jpg', alt: 'Bridges over the Cumberland River in downtown Nashville',
+    site: 'https://thelifechurchnashville.com/visit-us/', host: 'thelifechurchnashville.com', yt: 'https://www.youtube.com/@TheLifeChurchNashville',
+    places: [{ id: 'nashville', name: 'Nashville', venue: 'Nashville', sub: 'Belle Forest Circle, Nashville', addr: '120 Belle Forest Circle, Nashville, Tennessee', map: MAPS + 'place/The+Life+Church+-+Nashville/@36.0754104,-86.9261256,17z/data=!3m1!4b1!4m6!3m5!1s0x8864892f2e6a95c5:0xbfbe2f9a7017c4ea!8m2!3d36.0754104!4d-86.9235507!16s%2Fg%2F11y4x9ck9m?entry=ttu' }] },
+  { id: 'dc', name: 'DC Metro', city: 'Alexandria, VA', spot: 'DC Metro', hello: 'DC Metro', cont: 'North America', tz: 'America/New_York', zone: 'ET', lat: 38.8278457, lon: -77.0592794, dir: 'br',
+    times: [[10, 30]], where: 'at Mount Vernon Community School in Alexandria', welcome: ['New Here area', 'a free gift'],
+    img: U + '2023/04/DC-Web-800x450-1.jpg', alt: 'The U.S. Capitol in low sun, reflected in the pool in front of it',
+    site: 'https://thelifechurchdcmetro.com/visit-us/', host: 'thelifechurchdcmetro.com',
+    places: [{ id: 'dc', name: 'DC Metro', venue: 'Mount Vernon Community School', sub: 'Mount Vernon Community School, Alexandria', addr: 'Mount Vernon Community School, 2580 Mt Vernon Ave, Alexandria, VA', map: MAPS + 'place/The+Life+Church+-+DC+Metro/@38.8274046,-77.0615443,18.4z/data=!4m14!1m7!3m6!1s0x89b7b121be438823:0x44148f532a2dc24f!2sMount+Vernon+Community+School!8m2!3d38.8283226!4d-77.0600856!16s%2Fm%2F076f05d!3m5!1s0x89b64bff4ed3068b:0xa63197c61a623a4e!8m2!3d38.8278457!4d-77.0592794!16s%2Fg%2F11khkpy2cw' }] }
+];
+const byId = id => REGIONS.find(r => r.id === id) || null;
+const N_PLACES = REGIONS.reduce((n, r) => n + r.places.filter(p => !p.online).length, 0);
+const N_CONT = new Set(REGIONS.map(r => r.cont)).size;
+const N_GATHER = REGIONS.reduce((n, r) => n + r.times.length * r.places.filter(p => !p.online).length, 0);   /* gatherings in a room, every Sunday */
+const EVENTS = [
+  { s: [2026, 12, 5], title: 'Christmas Store', blurb: 'Share joy this Christmas!', cta: 'Sign up to serve', url: SITE + '/calendar/christmas-store/' },
+  { s: [2026, 12, 6], title: 'Discovery', blurb: 'A great experience designed to help you connect into The Life Church.', url: SITE + '/get-involved/discovery/' },
+  { s: [2026, 12, 6], title: 'Christmas at The Life Church', blurb: 'Celebrate Christmas with us.', url: SITE + '/calendar/christmas-at-the-life-church/' },
+  { s: [2026, 12, 6], title: '2027 Missions Interest Night', blurb: 'Learn more about our 2027 Mission Trips.', url: SITE + '/calendar/missions-interest/' },
+  { s: [2026, 12, 10], title: 'College Night', blurb: 'Young adults ages 18–25.', url: SITE + '/get-involved/college/' },
+  { s: [2026, 12, 12], title: 'FeedMemphis Pop-Up Grocery', blurb: 'Serve at our monthly Pop-Up Grocery shop.', url: SITE + '/calendar/pop-up-grocery/' },
+  { s: [2026, 12, 13], title: 'FeedMemphis Doorstep Delivery', blurb: 'Volunteer to deliver a food box.', url: SITE + '/calendar/feedmemphis-doorstep-delivery/' },
+  { s: [2026, 12, 18], e: [2026, 12, 19], featured: true, title: 'The Sound of <em>Christmas</em>', plain: 'The Sound of Christmas', blurb: 'A beautiful Christmas experience with incredible music, special elements and more!', times: ['Fri · 7:30 PM', 'Sat · 11:30 AM', '2:00 PM', '4:30 PM', '7:00 PM'], cta: 'Get tickets', note: '$6–$10 · age 3 & under free', where: 'Houston Levee', url: SITE + '/christmas/' },
+  { s: [2026, 12, 20], title: 'Candles & Carols', blurb: 'A special service with candlelight carols.', url: SITE + '/calendar/candles-and-carols/' }
+];
+
+/* ---------------- time: the page keeps the time of the location you pick, and your own clock until you pick one ---------------- */
+const TZ = 'America/Chicago';                       /* events and messages are dated in Memphis */
+let HOME = TZ;                                      /* the visitor's own time zone */
+try { HOME = Intl.DateTimeFormat().resolvedOptions().timeZone || TZ; } catch (e) {}
+const KEY = 'tlc-homepage-classic:';               /* this page's own storage keys: every page on one host shares the same storage */
+let sel = null;                                     /* the chosen location; null means the whole church */
+try { sel = byId(localStorage.getItem(KEY + 'region')); } catch (e) {}
+const viewTz = () => sel ? sel.tz : HOME;
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const Clock = { offset: 0, now() { return Date.now() + this.offset; } };
+const fmts = {};
+function parts(ts, tz = TZ) {
+  const f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+  const o = {};
+  for (const p of f.formatToParts(ts)) o[p.type] = p.value;
+  return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second, wd: WD.indexOf(o.weekday) };
+}
+function tzOffset(ts, tz = TZ) { const p = parts(ts, tz); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ts / 1000) * 1000; }
+function zoned(y, mo, d, h = 0, mi = 0, tz = TZ) { const guess = Date.UTC(y, mo - 1, d, h, mi); return guess - tzOffset(guess - tzOffset(guess, tz), tz); }
+const clock12 = (p, secs) => `${p.h % 12 || 12}:${pad2(p.mi)}${secs ? ':' + pad2(p.s) : ''} ${p.h < 12 ? 'AM' : 'PM'}`;
+const tShort = t => `${t[0] % 12 || 12}${t[1] ? ':' + pad2(t[1]) : ''}`;
+const t12 = (h, mi) => `${tShort([h, mi])} ${h < 12 ? 'AM' : 'PM'}`;
+const dayStart = (ts, add = 0, tz = TZ) => { const p = parts(ts, tz); return zoned(p.y, p.mo, p.d + add, 0, 0, tz); };
+const daysBetween = (a, b, tz = TZ) => Math.round((dayStart(b, 0, tz) - dayStart(a, 0, tz)) / 864e5);
+const fmtDay = (ts, tz = TZ) => { const p = parts(ts, tz); return `${WD[p.wd]}, ${MON[p.mo - 1]} ${p.d}`; };
+function sundayNo(ts) { const p = parts(ts); return Math.floor((Date.UTC(p.y, p.mo - 1, p.d - p.wd) - Date.UTC(1996, 10, 10)) / 6048e5) + 1; }   // first Sunday: Nov 10, 1996, in Memphis
+function ago(ts, now) {
+  const m = (now - ts) / 6e4;
+  if (m < 2) return 'just now';
+  if (m < 60) return `${Math.floor(m)} min ago`;
+  const d = daysBetween(ts, now);
+  return d === 0 ? 'today' : d === 1 ? 'yesterday' : d < 21 ? `${d} days ago` : `${Math.floor(d / 7)} weeks ago`;
+}
+function until(ts, now, end, tz = TZ) {
+  if (end && now >= ts && now <= end) return 'happening now';
+  const d = daysBetween(now, ts, tz);
+  return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : d <= 45 ? `in ${d} days` : `in ${Math.round(d / 7)} weeks`;
+}
+function span(ms) {
+  const m = Math.max(0, Math.floor(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  return d ? `${plural(d, 'day')}, ${plural(h, 'hr')}` : h ? `${plural(h, 'hr')}, ${m % 60} min` : `${m % 60} min`;
+}
+/* "9 + 11 AM", "10:30 AM + 12:15 PM", "8:30, 10 + 11:30 AM, 1 + 5 PM" */
+function timesLabel(r, from = 0) {
+  const ts = r.times.filter(t => t[0] * 60 + t[1] >= from);
+  const half = am => { const a = ts.filter(t => (t[0] < 12) === am).map(tShort); return a.length ? (a.length > 1 ? a.slice(0, -1).join(', ') + ' + ' + a[a.length - 1] : a[0]) + (am ? ' AM' : ' PM') : ''; };
+  return [half(true), half(false)].filter(Boolean).join(ts.length > 3 ? ', ' : ' + ');
+}
+
+/* where one location is in its week: gathering now, between gatherings, done for the day, or counting down to Sunday */
+const DUR = r => (r.dur || 80) * 6e4;               /* the Visit pages say 80 to 90 minutes */
+const EARLY = 10 * 6e4;                             /* doors: a gathering counts as on from ten minutes before */
+function statusOf(r, now) {
+  const p = parts(now, r.tz), dur = DUR(r);
+  const sunday = add => { const q = parts(zoned(p.y, p.mo, p.d + add, 12, 0, r.tz), r.tz); return q.wd ? null : r.times.map(([h, mi]) => ({ h, mi, t: zoned(q.y, q.mo, q.d, h, mi, r.tz) })); };
+  let live = null, next = null, key = 'next', today = false, nth = 0;
+  if (p.wd === 0) {
+    const day = sunday(0);
+    live = day.find(g => now >= g.t - EARLY && now < g.t + dur) || null;
+    next = day.find(g => g.t - EARLY > now) || null;
+    today = !!next;
+    if (next) nth = day.indexOf(next) + 1;
+    key = live ? 'live' : !next ? 'done' : now > day[0].t ? 'between' : 'pre';
+  }
+  for (let add = 1; !next && add <= 7; add++) { const day = sunday(add); if (day) next = day[0]; }
+  const phase = key === 'pre' ? 'sunday-pre' : key === 'done' ? 'sunday-post' : key !== 'next' ? key : p.wd <= 2 ? 'early-week' : p.wd <= 4 ? 'midweek' : 'weekend';
+  return { key, phase, live, next, today, nth };
+}
+/* "Sun 8:30 AM · in 4d 11h" on a postcard, which is redrawn every second; "Sun 8:30 AM SAST" where the text has to keep */
+function statusLabel(r, s, now, counting) {
+  if (s.key === 'live') return 'Gathering now';
+  if (s.key === 'done') return 'Gathered today';
+  const m = Math.max(0, Math.floor((s.next.t - now) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return `${s.key === 'next' ? 'Sun' : 'Today'} ${t12(s.next.h, s.next.mi)}` + (counting ? ` · in ${d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m} min`}` : ` ${r.zone}`);
+}
+/* the whole church's Sunday: every gathering of it, from the first one to the end of the last */
+function cycleOf(now) {
+  const u = new Date(now);
+  for (let add = -1; add <= 8; add++) {
+    const day = new Date(Date.UTC(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate() + add));
+    if (day.getUTCDay()) continue;
+    const y = day.getUTCFullYear(), mo = day.getUTCMonth() + 1, d = day.getUTCDate();
+    const all = REGIONS.flatMap(r => r.times.map(([h, mi]) => { const t = zoned(y, mo, d, h, mi, r.tz); return { r, h, mi, t, end: t + DUR(r) }; })).sort((a, b) => a.t - b.t);
+    const t1 = Math.max(...all.map(g => g.end));
+    if (t1 > now) return { all, t0: all[0].t, t1, last: all.reduce((a, g) => g.end > a.end ? g : a) };
+  }
+}
+let cyc = null;
+const cycle = now => cyc && now < cyc.t1 && now > cyc.t1 - 7 * 864e5 ? cyc : (cyc = cycleOf(now));
+const ORDER = (() => { const c = cycleOf(Date.now()), first = r => c.all.find(g => g.r === r).t; return REGIONS.slice().sort((a, b) => first(a) - first(b) || REGIONS.indexOf(a) - REGIONS.indexOf(b)); })();
+let ST = new Map();                                 /* every location's status, worked out once a second */
+
+/* real sunrise + sunset for the location in view (NOAA sunrise equation), so "golden hour" on the page is golden hour outside */
+function sunTimes(now, lat, lon, tz) {
+  const p = parts(now, tz), rad = Math.PI / 180;
+  const n = Math.round(Date.UTC(p.y, p.mo - 1, p.d, 12) / 864e5 + 2440587.5 - 2451545);
+  const Js = n - lon / 360;
+  const M = (357.5291 + 0.98560028 * Js) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const lam = (M + C + 180 + 102.9372) % 360;
+  const Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+  const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.4397 * rad));
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad;
+  const ms = J => (J - 2440587.5) * 864e5;
+  return { rise: ms(Jt - w / 360), set: ms(Jt + w / 360) };
+}
+const ZONE_PLACE = {};                              /* a visitor who shares a time zone with a location gets that location's sunrise and sunset */
+REGIONS.forEach(r => { ZONE_PLACE[r.tz] = ZONE_PLACE[r.tz] || r; });
+function daypartOf(now) {
+  const g = sel || ZONE_PLACE[HOME];
+  if (!g) { const h = parts(now, HOME).h; return h < 6 || h >= 18 ? 'night' : 'day'; }      /* anywhere else: by the clock */
+  const { rise, set } = sunTimes(now, g.lat, g.lon, g.tz);
+  if (now < rise - 35 * 6e4) return 'night';
+  if (now < rise + 150 * 6e4) return 'morning';
+  if (now < set - 80 * 6e4) return 'day';
+  if (now < set + 28 * 6e4) return 'golden';
+  return 'night';
+}
+function greeting(r, h) {
+  const w = r.lang === 'it' ? ['Buongiorno', 'Buon pomeriggio', 'Buonasera'] : r.lang === 'es' ? ['Buenos días', 'Buenas tardes', 'Buenas noches'] : ['Good morning', 'Good afternoon', 'Good evening'];
+  return w[h < 5 ? 2 : h < 12 ? 0 : h < (r.lang === 'es' ? 20 : 18) ? 1 : 2] + ', ' + r.hello;
+}
+/* the newest message: last Sunday's, once the 11 AM gathering in Memphis has ended */
+function currentMessage(now) {
+  const p = parts(now);
+  let y = p.y, mo = p.mo, d = p.d - p.wd;
+  if (now < zoned(y, mo, d, 12, 30)) d -= 7;
+  const q = parts(zoned(y, mo, d, 12));
+  const ts = zoned(q.y, q.mo, q.d, 12, 30);
+  const real = q.y === MESSAGE.date[0] && q.mo === MESSAGE.date[1] && q.d === MESSAGE.date[2];
+  return real ? { ...MESSAGE, ts, real } : { ts, real, title: 'Sunday’s <em>message</em>', plain: 'Sunday’s message' };
+}
+const upcoming = now => EVENTS.map(e => ({ ...e, st: zoned(...e.s), en: zoned(...(e.e || e.s), 23, 59) })).filter(e => e.en >= now);
+const nextOf = (title, now) => upcoming(now).find(e => (e.plain || e.title) === title);
+
+/* ---------------- hero copy: the headline stays "One church. Many locations." The line under it and the buttons follow the location and its week ---------------- */
+function heroCopy(r, s, now, msg) {
+  if (!r) return { cta: [{ label: 'Find my nearest', near: true }, { label: 'Watch online', href: L.streams }] };
+  const mem = r.id === 'memphis', times = timesLabel(r), map = r.places[0].map, at = g => t12(g.h, g.mi);
+  const visit = { label: 'Plan my visit', go: 'new' }, site = { label: r.host, href: r.site }, stream = { label: 'Join the live stream', href: L.streams };
+  const dir = mem ? { label: 'Get directions', href: '#locations' } : { label: 'Get directions', href: map };
+  switch (s.phase) {
+    case 'sunday-pre': return { sub: mem ? 'It’s Sunday. Gatherings at 9 + 11 AM at all three Memphis locations, and live online. There’s a seat with your name on it.' : `It’s Sunday. Gatherings at ${times} ${r.where}. There’s a seat with your name on it.`, cta: [visit, mem ? { label: 'Watch live at 9', href: L.streams } : dir] };
+    case 'live': return mem
+      ? { sub: `Live right now: the ${at(s.live)} gathering, in Memphis and online. Slide in. Nobody’s counting minutes.`, cta: [stream, s.today ? { label: `Make the ${tShort([s.next.h, s.next.mi])} in person`, go: 'new' } : { label: 'See this week', href: '#week' }] }
+      : { sub: `Happening right now: the ${at(s.live)} gathering ${r.where}. Slide in. Nobody’s counting minutes.`, cta: [dir, site] };
+    case 'between': return { sub: `Grab a coffee. ${s.nth === 2 ? 'Round two' : 'The next gathering'} starts at ${at(s.next)} ${mem ? 'at all Memphis locations, and online' : r.where}.`, cta: mem ? [stream, dir] : [dir, site] };
+    case 'sunday-post': return mem
+      ? { sub: 'Missed it? Today’s gathering is ready to replay, start to finish. Same word, your own couch.', cta: [{ label: 'Watch the replay', href: L.streams }, { label: 'See what’s next', href: '#calendar' }] }
+      : { sub: `Today’s gatherings have wrapped ${r.where}. Catch up online, and we’ll save you a seat for next Sunday.`, cta: [r.yt ? { label: `${r.name} on YouTube`, href: r.yt } : site, visit] };
+    case 'early-week': return mem
+      ? { sub: msg.real ? `“${msg.plain}” with Pastor ${msg.speaker} is up now, and worth a second listen.` : 'Sunday’s message is up now, and worth a second listen.', cta: [{ label: 'Watch the message', play: true }, { label: 'Plan a visit', go: 'new' }] }
+      : { sub: `Catch up on last Sunday, or start planning the next one: ${times} ${r.where}.`, cta: [visit, r.yt ? { label: `${r.name} on YouTube`, href: r.yt } : site] };
+    case 'midweek': return mem
+      ? { sub: 'Life Groups are where Sunday turns into friendship. And students have Axis on Wednesday nights.', cta: [{ label: 'Find my people', go: 'people' }, { label: 'See the calendar', href: '#calendar' }] }
+      : { sub: `Church is more than a Sunday. See what’s on this week in ${r.spot}, then come sit with us: ${times}.`, cta: [site, visit] };
+    default: return { sub: `See you Sunday: ${times} ${r.where}. Bring whoever’s in the car.`, cta: mem ? [visit, { label: 'Watch last Sunday', play: true }] : [visit, site] };
+  }
+}
+/* the line under "One church. Many locations.": it follows Sunday as it moves around the world */
+function worldLine(now) {
+  const c = cycle(now), n = REGIONS.length;
+  if (now < c.t0 - EARLY) return `Sunday starts in ${c.all[0].r.spot} in ${span(c.t0 - now)} and rolls west from there. Pick the door closest to you.`;
+  const of = r => c.all.filter(g => g.r === r);
+  const done = REGIONS.filter(r => of(r).every(g => now >= g.end)).length;
+  const live = ORDER.filter(r => of(r).some(g => now >= g.t - EARLY && now < g.end));
+  const next = c.all.find(g => g.t - EARLY > now && !live.includes(g.r));
+  const gathered = done ? `${done} of ${n} regions have gathered.` : '';
+  const going = live.length ? `${listOf(live.map(r => r.name))} ${live.length > 1 ? 'are' : 'is'} gathering right now${next ? `, and ${next.r.name} is next` : ''}.` : next ? `${next.r.name} is next, in ${span(next.t - now)}.` : '';
+  return ['It’s Sunday at The Life Church.', gathered, going].filter(Boolean).join(' ');
+}
+function btn(b, i) {
+  if (b.near) return `<button type="button" class="btn${i ? ' btn--ghost' : ''}" data-near>${b.label}${ic('i-pin')}</button>`;
+  const out = b.href && !b.href.startsWith('#');
+  const attrs = b.go ? `href="#start" data-go="${b.go}"` : b.play ? 'href="#week" data-play' : out ? `href="${esc(b.href)}" target="_blank" rel="noopener"` : `href="${b.href}"`;
+  return `<a class="btn${i ? ' btn--ghost' : ''}" ${attrs}>${b.play ? ic('i-play') : ''}${b.label}${b.play ? '' : ic(out ? 'i-out' : 'i-arrow')}</a>`;
+}
+let heroKey = '';
+function renderHero(r, s, now, msg) {
+  const c = heroCopy(r, s, now, msg), cta = c.cta.map(btn).join('');
+  if (heroKey !== cta) { heroKey = cta; $('#hero-cta').innerHTML = cta; }
+  setText($('#hero-sub'), r ? c.sub : worldLine(now));
+}
+
+/* ---------------- the globe: a plate from an atlas. The land engraved along its parallels, real daylight, a pin for every location ---------------- */
+const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';   /* coastlines: Natural Earth (public domain), 55 KB */
+const rad = Math.PI / 180;
+const vec = (lat, lon) => { const c = Math.cos(lat * rad); return [c * Math.cos(lon * rad), c * Math.sin(lon * rad), Math.sin(lat * rad)]; };
+/* the spot on Earth where the sun is straight overhead (almanac formulas, good to a fraction of a degree) */
+function subsolar(ts) {
+  const d = (ts - Date.UTC(2000, 0, 1, 12)) / 864e5;
+  const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+  const lam = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(lam), Math.cos(lam)) / rad;
+  const gst = (280.46061837 + 360.98564736629 * d) % 360;
+  return { lat: Math.asin(Math.sin(e) * Math.sin(lam)) / rad, lon: ((ra - gst) % 360 + 540) % 360 - 180 };
+}
+function makeGlobe(box, regions, on = {}) {
+  const canvas = $('canvas', box), ctx = canvas.getContext('2d'), pinBox = $('.globe__pins', box);
+  const SH = 132, shade = document.createElement('canvas'), sctx = shade.getContext('2d');
+  shade.width = shade.height = SH;
+  const simg = sctx.createImageData(SH, SH);
+  const RIM = 9;                                                     /* the width of the ring of degree marks around the sphere */
+  const HATCH = 1;                                                   /* degrees of latitude between one engraved line and the next */
+  let w = 0, dpr = 1, R = 0, c = 0, raf = 0, last = 0, drag = null, focus = null;
+  let hatch = null, coast = null, sun = vec(0, 0), sunKey = -1, col = null;
+  const v = { lon: -31, lat: 12, k: 1 }, t = { lon: -31, lat: 12, k: 1 };   /* where the globe is, and where it is heading. The start: the Atlantic, with every pin in view */
+  const pins = regions.map(r => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'pin'; el.dataset.dir = r.dir || 'r';
+    el.setAttribute('aria-label', `${r.name}, ${r.city}: choose this location`);
+    el.innerHTML = `<i></i><span>${r.name}</span>`;
+    el.addEventListener('click', e => {
+      let hit = r;
+      if (e.detail) {                                                 /* a pointer: where pins crowd together, the one nearest the pointer is the one meant */
+        let best = Infinity;
+        for (const q of pins) { if (q.off) continue; const b = q.el.getBoundingClientRect(), d = Math.hypot(b.left - e.clientX, b.top - e.clientY); if (d < best) { best = d; hit = q.r; } }
+      }
+      if (on.pick) on.pick(hit);
+    });
+    pinBox.append(el);
+    return { r, el, p: vec(r.lat, r.lon), dir: r.dir || 'r', lw: 0 };
+  });
+  const FLIP = { r: 'l', l: 'r', tr: 'tl', tl: 'tr', br: 'bl', bl: 'br' }, GAP = { r: 12, l: 12, tr: 8, br: 8, tl: 6, bl: 6 };   /* a name's other side, and how far it stands from its pin (as the stylesheet sets it) */
+  let lo = -1e4, hi = 1e4;                                           /* how far a name may reach, left and right, before it leaves the screen */
+  function edges() {
+    const b = box.getBoundingClientRect();
+    lo = 8 - b.left; hi = document.documentElement.clientWidth - 8 - b.left;
+    for (const q of pins) q.lw = q.el.lastElementChild.offsetWidth;
+  }
+  const pack = pts => { const f = new Float32Array(pts.length * 3); pts.forEach((p, i) => f.set(p, i * 3)); return f; };   /* a line, as points on the sphere */
+  const grid = [];                                                   /* meridians and parallels, every 15° */
+  for (let lon = -180; lon < 180; lon += 15) { const a = []; for (let lat = -80; lat <= 80; lat += 4) a.push(vec(lat, lon)); grid.push(pack(a)); }
+  for (let lat = -75; lat <= 75; lat += 15) { if (!lat) continue; const a = []; for (let lon = -180; lon <= 180; lon += 4) a.push(vec(lat, lon)); grid.push(pack(a)); }
+  const equator = pack(Array.from({ length: 91 }, (_, i) => vec(0, -180 + i * 4)));
+  const hex = h => { h = h.trim().replace('#', ''); if (h.length === 3) h = [...h].map(x => x + x).join(''); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const rgba = (c3, a) => `rgba(${c3[0]},${c3[1]},${c3[2]},${a})`;
+  function theme() {
+    const cs = getComputedStyle(box), g = n => cs.getPropertyValue(n).trim(), ink = hex(g('--g-ink')), ga = +g('--g-grid-a');
+    col = { base: g('--g-base'), ink: rgba(ink, 1), shade: hex(g('--g-shade')), shadeA: +g('--g-shade-a'), shadeDay: g('--g-shade-on') === 'day',
+      hatch: rgba(ink, +g('--g-hatch-a')), coast: rgba(ink, +g('--g-coast-a')), grid: rgba(ink, ga), eq: rgba(ink, ga * 2.2), rim: rgba(ink, +g('--g-rim-a')), arc: rgba(hex(g('--accent')), .95) };
+    kick();
+  }
+  function resize() {
+    const b = box.getBoundingClientRect();
+    if (!b.width) return;
+    w = b.width; dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = canvas.height = Math.round(w * dpr);
+    c = w / 2; R = c - RIM - 3;
+    edges();
+    kick();
+  }
+  function setSun(ts) {
+    const key = Math.floor(ts / 6e4);
+    if (key === sunKey) return;
+    sunKey = key;
+    const s = subsolar(ts); sun = vec(s.lat, s.lon);
+    kick();
+  }
+  function draw() {
+    if (!w || !col) return;
+    const k = v.k, Rk = R * k;
+    const cl = Math.cos(v.lon * rad), sl = Math.sin(v.lon * rad), cp = Math.cos(v.lat * rad), sp = Math.sin(v.lat * rad);
+    const trace = a => {                                                          /* add a line to the path, only where it faces us */
+      let pen = false;
+      for (let i = 0, n = a.length; i < n; i += 3) {
+        const X = a[i], Y = a[i + 1], Z = a[i + 2], x1 = X * cl + Y * sl;
+        if (x1 * cp + Z * sp < .02) { pen = false; continue; }
+        const x = c + (-X * sl + Y * cl) * Rk, y = c - (-x1 * sp + Z * cp) * Rk;
+        pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
+      }
+    };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, w);
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    /* the frame: a ring of degree marks, as round a hemisphere in an atlas */
+    ctx.beginPath();
+    for (let a = 0; a < 360; a += 5) {
+      const len = a % 90 === 0 ? RIM : a % 15 === 0 ? RIM * .6 : RIM * .32, ca = Math.cos(a * rad), sa = Math.sin(a * rad);
+      ctx.moveTo(c + ca * (R + 1.5), c + sa * (R + 1.5)); ctx.lineTo(c + ca * (R + 1.5 + len), c + sa * (R + 1.5 + len));
+    }
+    ctx.lineWidth = .75; ctx.strokeStyle = col.rim; ctx.stroke();
+    ctx.beginPath(); ctx.arc(c, c, R + RIM + 1.5, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fillStyle = col.base; ctx.fill();
+    ctx.save(); ctx.clip();
+    /* day and night: a small picture of the view, washed by where the sun is, stretched across it */
+    const s1 = sun[0] * cl + sun[1] * sl, sv = [-sun[0] * sl + sun[1] * cl, -s1 * sp + sun[2] * cp, s1 * cp + sun[2] * sp];
+    const px = simg.data, cr = col.shade[0], cg = col.shade[1], cb = col.shade[2];
+    for (let j = 0, o = 0; j < SH; j++) {
+      const y = (1 - (j + .5) / SH * 2) / k;
+      for (let i = 0; i < SH; i++, o += 4) {
+        const x = ((i + .5) / SH * 2 - 1) / k, z2 = 1 - x * x - y * y;
+        let a = 0;
+        if (z2 > 0) { let n = (.07 - (x * sv[0] + y * sv[1] + Math.sqrt(z2) * sv[2])) / .25; n = n < 0 ? 0 : n > 1 ? 1 : n; n = n * n * (3 - 2 * n); a = col.shadeDay ? 1 - n : n; }
+        px[o] = cr; px[o + 1] = cg; px[o + 2] = cb; px[o + 3] = a * col.shadeA * 255;
+      }
+    }
+    sctx.putImageData(simg, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(shade, c - R, c - R, R * 2, R * 2);
+    ctx.beginPath(); for (const a of grid) trace(a);
+    ctx.lineWidth = .75; ctx.strokeStyle = col.grid; ctx.stroke();
+    ctx.beginPath(); trace(equator); ctx.strokeStyle = col.eq; ctx.stroke();
+    if (hatch) {
+      ctx.beginPath(); for (const a of hatch) trace(a);                           /* the land: one fine line along every parallel it crosses */
+      ctx.lineWidth = .7; ctx.strokeStyle = col.hatch; ctx.stroke();
+      ctx.beginPath(); for (const a of coast) trace(a);                           /* and the coast, drawn once over the top */
+      ctx.lineWidth = 1; ctx.strokeStyle = col.coast; ctx.stroke();
+    }
+    if (focus) {                                                                  /* from the location in view, a line to every other one */
+      const a = vec(focus.lat, focus.lon);
+      ctx.beginPath();
+      for (const q of pins) {
+        if (q.r === focus) continue;
+        const b = q.p, om = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), so = Math.sin(om) || 1;
+        let pen = false;
+        for (let s = 0; s <= 40; s++) {
+          const f = s / 40, wa = Math.sin((1 - f) * om) / so, wb = Math.sin(f * om) / so, P = [a[0] * wa + b[0] * wb, a[1] * wa + b[1] * wb, a[2] * wa + b[2] * wb];
+          const x1 = P[0] * cl + P[1] * sl;
+          if (x1 * cp + P[2] * sp < .02) { pen = false; continue; }
+          const x = c + (-P[0] * sl + P[1] * cl) * Rk, y = c - (-x1 * sp + P[2] * cp) * Rk;
+          pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
+        }
+      }
+      ctx.lineWidth = 1; ctx.strokeStyle = col.arc; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = col.ink; ctx.stroke();
+    const lim = (R - 5) * (R - 5);                                                /* the pins are real buttons, moved into place */
+    for (const q of pins) {
+      const p = q.p, x1 = p[0] * cl + p[1] * sl, d = x1 * cp + p[2] * sp, x = (-p[0] * sl + p[1] * cl) * Rk, y = (-x1 * sp + p[2] * cp) * Rk;
+      const off = d < .06 || x * x + y * y > lim;
+      if (off !== q.off) { q.off = off; q.el.classList.toggle('is-off', off); q.el.tabIndex = off ? -1 : 0; }
+      if (off) continue;
+      q.el.style.transform = `translate(${(c + x).toFixed(1)}px,${(c - y).toFixed(1)}px)`;
+      const home = q.r.dir || 'r', away = FLIP[home], px = c + x;                 /* its name: on its own side, unless that side runs off the screen and the other does not */
+      const out = d => d === 'r' || d === 'tr' || d === 'br' ? px + GAP[d] + q.lw - hi : lo - (px - GAP[d] - q.lw);
+      const dir = out(home) > (q.dir === home ? 0 : -8) && out(away) <= 0 ? away : home;
+      if (dir !== q.dir) { q.dir = dir; q.el.dataset.dir = dir; }
+    }
+    box.classList.toggle('is-zoom', k > 1.32);
+  }
+  function frame(ts) {
+    raf = 0;
+    const dt = Math.min(64, ts - (last || ts)); last = ts;
+    let moving = false;
+    if (!drag) {
+      const dl = ((t.lon - v.lon + 540) % 360) - 180, dp = t.lat - v.lat, dist = Math.hypot(dl * Math.cos(v.lat * rad), dp);
+      const dk = 1 + (t.k - 1) * Math.max(0, 1 - dist / 44) - v.k;               /* pull back on a long flight, push in on arrival */
+      if (Math.abs(dl) > .03 || Math.abs(dp) > .03 || Math.abs(dk) > .003) {
+        const a = reduced ? 1 : 1 - Math.exp(-dt / 300), b = reduced ? 1 : 1 - Math.exp(-dt / 380);
+        v.lon += dl * a; v.lat += dp * a; v.k += dk * b; moving = true;
+      } else { v.lon = t.lon; v.lat = t.lat; v.k = t.k; }
+    }
+    draw();
+    if (moving) kick(); else last = 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  /* bring a location to the middle of the plate (ox and oy can nudge it off centre); with no location, the whole world */
+  function show(r, k = 1.5, ox = 0, oy = 0) {
+    focus = r || null;
+    pins.forEach(q => q.el.classList.toggle('is-on', q.r === focus));
+    if (!r) { t.lon = -31; t.lat = 12; t.k = 1; }
+    else { t.k = k; t.lat = Math.max(-70, Math.min(70, r.lat - Math.asin(oy / k) / rad)); t.lon = r.lon + Math.asin(ox / k) / rad / Math.max(.4, Math.cos(r.lat * rad)); }
+    kick();
+  }
+  function mark(liveList) { pins.forEach(q => q.el.classList.toggle('is-live', liveList.includes(q.r))); }
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon: v.lon, lat: v.lat };
+    canvas.setPointerCapture(e.pointerId); box.classList.add('is-drag');
+    if (on.touch) on.touch();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const s = 1 / (R * v.k) / rad;
+    v.lon = drag.lon - (e.clientX - drag.x) * s / Math.max(.4, Math.cos(drag.lat * rad));
+    v.lat = Math.max(-78, Math.min(78, drag.lat + (e.clientY - drag.y) * s));
+    t.lon = v.lon; t.lat = v.lat; t.k = v.k;
+    kick();
+  });
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; box.classList.remove('is-drag'); };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  /* the coastlines arrive as one small file. The land is filled once on a hidden flat map; each parallel is read across that map,
+     and every stretch of land along it becomes one engraved line. The coast itself is drawn from the file's own outlines. */
+  fetch(LAND_URL).then(res => res.json()).then(topo => {
+    const [qx, qy] = topo.transform.scale, [tx, ty] = topo.transform.translate, W = 1440, H = 720;
+    const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(p => [(x += p[0]) * qx + tx, (y += p[1]) * qy + ty]); });
+    const m = document.createElement('canvas'); m.width = W; m.height = H;
+    const g = m.getContext('2d', { willReadFrequently: true });
+    g.beginPath();
+    for (const geo of topo.objects.land.geometries) for (const poly of (geo.type === 'Polygon' ? [geo.arcs] : geo.arcs)) for (const ring of poly) {
+      const pts = [];
+      for (const i of ring) { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; a.forEach((p, n) => { if (pts.length && !n) return; pts.push(p); }); }
+      let turn = 0;                                                               /* a ring that crosses the date line carries on past 180° instead of leaping back across the map */
+      const u = pts.map((p, n) => { if (n) { const d = p[0] - pts[n - 1][0]; turn += d > 180 ? -360 : d < -180 ? 360 : 0; } return [p[0] + turn, p[1]]; });
+      if (turn) { const pole = u[0][1] < 0 ? -90 : 90; u.push([u[u.length - 1][0], pole], [u[0][0], pole]); }   /* a ring right round a pole (Antarctica) closes across the pole */
+      for (const shift of [-360, 0, 360]) { u.forEach((p, n) => { const X = (p[0] + shift + 180) / 360 * W, Y = (90 - p[1]) / 180 * H; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }
+    }
+    g.fill('evenodd');
+    const px = g.getImageData(0, 0, W, H).data, land = (X, Y) => px[(Y * W + X) * 4 + 3] > 110, lines = [];
+    for (let lat = -84; lat <= 84; lat += HATCH) {
+      const Y = Math.min(H - 1, Math.floor((90 - lat) / 180 * H)), step = Math.min(12, 2.5 / Math.max(.1, Math.cos(lat * rad)));
+      for (let X = 0; X < W; X++) {
+        if (!land(X, Y)) continue;
+        let X1 = X; while (X1 + 1 < W && land(X1 + 1, Y)) X1++;
+        const a = X / W * 360 - 180, b = (X1 + 1) / W * 360 - 180, n = Math.max(1, Math.ceil((b - a) / step)), pts = [];
+        for (let i = 0; i <= n; i++) pts.push(vec(lat, a + (b - a) * i / n));
+        lines.push(pack(pts)); X = X1;
+      }
+    }
+    const seam = p => Math.abs(p[0]) > 179.9 || p[1] < -89.9;                     /* the file's own cut lines (the date line, the pole) are not coast */
+    const ease = pts => {                                                         /* cut each corner once, so the coast reads as a drawn line */
+      const o = [pts[0]];
+      for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; o.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); }
+      o.push(pts[pts.length - 1]);
+      return pack(o.map(p => vec(p[1], p[0])));
+    };
+    const shore = [];
+    for (const a of arcs) {
+      let run = [];
+      for (let i = 0; i < a.length; i++) {
+        if (i && (Math.abs(a[i][0] - a[i - 1][0]) > 180 || (seam(a[i]) && seam(a[i - 1])))) { if (run.length > 1) shore.push(ease(run)); run = []; }   /* nor is a leap across the date line */
+        run.push(a[i]);
+      }
+      if (run.length > 1) shore.push(ease(run));
+    }
+    hatch = lines; coast = shore;
+    kick();
+  }).catch(() => {});                                                           /* without the file the globe still works: grid, daylight and pins */
+  if ('ResizeObserver' in window) { new ResizeObserver(resize).observe(box); addEventListener('resize', () => { edges(); kick(); }); } else addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { edges(); kick(); });
+  resize(); theme();
+  return { show, mark, theme, setSun };
+}
+
+/* ---------------- postcards: one from every location, and the one on top is the one the globe is showing ---------------- */
+const deck = (() => {
+  const wrap = $('#deck'), stack = $('.deck__stack', wrap), iEl = $('#deck-i'), nEl = $('#deck-n'), liveEl = $('#deck-live');
+  const POS = [[0, 0], [10, -10], [20, -20], [30, -30]];      /* each card behind sits a step up and to the right */
+  let order = [], seen = false, drag = null, busy = false, hold = 0, onTop = () => {};
+  const cards = ORDER.map((r, n) => {
+    const el = document.createElement('article'), many = r.places.length > 1;
+    el.className = 'card';
+    el.style.setProperty('--i', n);
+    el.innerHTML = `<p class="card__tag"></p><img src="${r.img}" alt="${r.alt}" style="object-position:${r.pos || '50% 50%'}" draggable="false">
+      <div class="card__cap"><em>${r.name}</em><button type="button" class="card__go card__go--pick" data-pick="${r.id}">Choose${ic('i-arrow')}</button><a class="card__go card__go--map" href="${esc(many ? r.site : r.places[0].map)}" target="_blank" rel="noopener">${many ? 'Visit page' : 'Directions'}${ic('i-out')}</a></div>
+      <p class="card__facts"><span data-when></span><span>Sundays ${timesLabel(r)}</span></p>`;
+    stack.append(el);
+    return { el, r, n: n + 1, tag: el.firstElementChild, when: $('[data-when]', el) };
+  });
+  function place(el, p) {
+    const q = POS[Math.min(p, 3)];
+    el.style.zIndex = 40 - p;
+    el.style.opacity = p > 3 ? 0 : 1;
+    el.style.transform = `translate3d(${q[0]}px,${q[1]}px,0)`;
+    el.classList.toggle('is-top', p === 0);
+    el.inert = p !== 0;
+  }
+  function layout() {
+    order.forEach((ci, p) => place(cards[ci].el, p));
+    const top = cards[order[0]];
+    iEl.textContent = pad2(top.n); liveEl.textContent = top.r.name;
+  }
+  const top = () => cards[order[0]].r;
+  function sync(now) {
+    for (const c of cards) {
+      const s = ST.get(c.r), p = parts(now, c.r.tz);
+      setText(c.tag, statusLabel(c.r, s, now, true)); c.tag.classList.toggle('is-hot', s.key === 'live');
+      setText(c.when, `${c.r.city.split(' · ')[0]} · ${WD[p.wd]} ${clock12(p)}`);
+    }
+  }
+  function show(r) { const i = order.findIndex(ci => cards[ci].r === r); if (i > 0) { order = order.slice(i).concat(order.slice(0, i)); layout(); } }
+  function next(dir = 1, user = false) {
+    if (busy) return;
+    busy = true;
+    const el = cards[order[0]].el;
+    el.style.transition = 'transform .36s cubic-bezier(.35,.6,.3,1),opacity .3s';
+    el.style.transform = `translate3d(${dir * 44}%,0,0)`;
+    el.style.opacity = 0;
+    setTimeout(() => { order.push(order.shift()); el.style.transition = ''; layout(); busy = false; onTop(top(), user); }, 290);
+  }
+  function prev(user = false) {
+    if (busy) return;
+    const ci = order.pop(); order.unshift(ci);
+    const el = cards[ci].el;
+    el.style.transition = 'none'; el.style.opacity = 0; el.style.zIndex = 60;
+    el.style.transform = 'translate3d(-44%,0,0)';
+    void el.offsetWidth;
+    el.style.transition = '';
+    layout(); onTop(top(), user);
+  }
+  stack.addEventListener('pointerdown', e => {
+    if (busy || e.button > 0) return;
+    const el = cards[order[0]].el;
+    if (!el.contains(e.target) || e.target.closest('a,button')) return;
+    drag = { id: e.pointerId, x: e.clientX, dx: 0, t: performance.now(), el };
+    el.setPointerCapture(e.pointerId);
+    el.style.transition = 'none';
+    el.style.animation = 'none';
+    el.classList.add('is-drag');
+  });
+  stack.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    drag.el.style.transform = `translate3d(${drag.dx}px,0,0)`;
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { dx, el, t } = drag;
+    drag = null;
+    el.classList.remove('is-drag');
+    el.style.transition = '';
+    const speed = Math.abs(dx) / Math.max(1, performance.now() - t);
+    if (Math.abs(dx) > 84 || (Math.abs(dx) > 24 && speed > .5)) next(dx > 0 ? 1 : -1, true); else layout();
+  };
+  stack.addEventListener('pointerup', end);
+  stack.addEventListener('pointercancel', end);
+  $('#deck-next').addEventListener('click', () => next(1, true));
+  $('#deck-prev').addEventListener('click', () => prev(true));
+  const side = wrap.parentElement;
+  side.addEventListener('keydown', e => { if (e.key === 'ArrowRight') next(1, true); else if (e.key === 'ArrowLeft') prev(true); });
+  const pause = ms => { hold = Math.max(hold, performance.now() + ms); };
+  side.addEventListener('focusin', () => pause(15000));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .4 }).observe(stack);
+  /* with no location chosen, the postcards turn on their own and the globe follows: a tour of the whole church */
+  setInterval(() => { if (!sel && !reduced && seen && !document.hidden && !drag && performance.now() > hold) next(1, false); }, 5600);
+  order = cards.map((_, i) => i); nEl.textContent = pad2(cards.length); layout();
+  return { sync, show, top, pause, on: fn => { onTop = fn; } };
+})();
+
+/* ---------------- the board, and choosing a location ---------------- */
+const boardEl = $('#board');
+const rows = ORDER.map(r => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'loc'; el.dataset.r = r.id; el.setAttribute('aria-pressed', 'false');
+  const many = r.places.filter(p => !p.online).length;
+  el.innerHTML = `<span class="loc__dot" aria-hidden="true"></span><b>${r.name}${many > 1 ? `<small>${many} locations</small>` : ''}</b><time></time>`;
+  boardEl.append(el);
+  return { r, el, time: $('time', el) };
+});
+let peek = null;                                    /* the location on show while none is chosen */
+let handsOn = false;                                /* the visitor has taken hold of the globe: the opening tour waits */
+const globe = makeGlobe($('#globe'), REGIONS, { pick: r => select(r), touch: () => { handsOn = true; deck.pause(20000); } });
+function showOnGlobe() {
+  const r = sel || peek;
+  globe.show(r, sel ? 1.9 : 1.5);
+  rows.forEach(x => { x.el.setAttribute('aria-pressed', x.r === sel); x.el.classList.toggle('is-peek', !sel && x.r === peek); });
+  $('#board-all').setAttribute('aria-pressed', !sel);
+  $('#deck').classList.toggle('is-away', !r);
+}
+function preview(r) { if (sel || !r) return; peek = r; deck.show(r); showOnGlobe(); }
+function select(r, msg = '') {
+  sel = r || null; peek = sel; handsOn = true;
+  try { sel ? localStorage.setItem(KEY + 'region', sel.id) : localStorage.removeItem(KEY + 'region'); } catch (e) {}
+  if (sel) deck.show(sel); else deck.pause(6500);
+  setText($('#near-msg'), msg);
+  showOnGlobe();
+  update(true);
+}
+deck.on((r, user) => user ? select(r) : preview(r));
+boardEl.addEventListener('click', e => { const b = e.target.closest('.loc'); if (b) select(byId(b.dataset.r)); });
+{ let wait = 0;                                     /* with no location chosen, resting on a row brings it round on the globe */
+  boardEl.addEventListener('pointerover', e => { const b = e.target.closest('.loc'); if (!b || sel || e.pointerType === 'touch') return; clearTimeout(wait); wait = setTimeout(() => { deck.pause(9000); preview(byId(b.dataset.r)); }, 170); });
+  boardEl.addEventListener('pointerleave', () => clearTimeout(wait));
+  boardEl.addEventListener('focusin', e => { const b = e.target.closest('.loc'); if (b && !sel) { deck.pause(9000); preview(byId(b.dataset.r)); } });
+}
+$('#board-all').addEventListener('click', () => select(null));
+/* "Find my nearest": the browser asks first, the answer is worked out on this device, and nothing is stored or sent */
+function nearest() {
+  const out = $('#near-msg');
+  if (!navigator.geolocation) { out.textContent = 'This browser can’t share a location. Pick one from the list instead.'; return; }
+  out.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const a = vec(pos.coords.latitude, pos.coords.longitude);
+    let best = null;
+    for (const r of REGIONS) for (const p of r.places) {
+      if (p.online) continue;
+      const b = vec(p.lat == null ? r.lat : p.lat, p.lon == null ? r.lon : p.lon), km = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 6371;
+      if (!best || km < best.km) best = { r, p, km };
+    }
+    const n = x => x < 10 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US'), name = best.r.places.length > 1 ? `${best.p.name}, in ${best.r.name},` : best.r.name;
+    if (best.r.places.length > 1) plan.loc = best.p.id;
+    select(best.r, `${name} is your closest: about ${n(best.km * .621371)} mi (${n(best.km)} km) away.${best.km > 250 ? ' Too far for a Sunday drive? Join us online.' : ''}`);
+  }, () => { out.textContent = 'Couldn’t get a location. Pick one from the list instead.'; }, { maximumAge: 6e5, timeout: 9000 });
+}
+
+/* ---------------- growth rings (the vision section): 30 rings for 30 years ---------------- */
+function makeRings(canvas, opt = {}) {
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1, ring = '#000', ringA = .25, last = 0;
+  let seed = opt.seed || 1996;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const perm = new Uint8Array(512);
+  { const p = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+  const val = (x, y, z) => perm[perm[perm[x & 255] + (y & 255)] + (z & 255)] / 255;
+  const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+  function noise(x, y, z) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = sm(x - xi), v = sm(y - yi), s = sm(z - zi);
+    return lerp(lerp(lerp(val(xi, yi, zi), val(xi + 1, yi, zi), u), lerp(val(xi, yi + 1, zi), val(xi + 1, yi + 1, zi), u), v),
+                lerp(lerp(val(xi, yi, zi + 1), val(xi + 1, yi, zi + 1), u), lerp(val(xi, yi + 1, zi + 1), val(xi + 1, yi + 1, zi + 1), u), v), s);
+  }
+  const N = opt.count || 30, radii = [];
+  { let s = 0; for (let i = 0; i <= N; i++) { s += .8 + rnd() * .45; radii.push(s); } for (let i = 0; i <= N; i++) radii[i] /= s; }   // uneven growth, like a real tree
+  function resize() { const r = canvas.getBoundingClientRect(); w = r.width; h = r.height; dpr = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); draw(last || 9000); }
+  function theme() { const cs = getComputedStyle(canvas); ring = cs.getPropertyValue('--ring').trim() || ring; ringA = parseFloat(cs.getPropertyValue('--ring-a')) || ringA; draw(last || 9000); }
+  function draw(t) {
+    last = t;
+    if (!w) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const R = Math.min(w, h) / 2 * .84, core = R * .06, cx = w / 2, cy = h / 2, tt = t * .00005, STEPS = 150, A0 = opt.from == null ? 2.2 : opt.from;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const base = core + (R - core) * radii[i], k = i / N;
+      ctx.beginPath();
+      for (let s = 0; s <= STEPS; s++) {
+        const a = A0 + s / STEPS * Math.PI * 2, nx = Math.cos(a), ny = Math.sin(a);
+        const d1 = noise(nx * .95 + 11.3, ny * .95 + 4.1, i * .04 + tt) - .5;
+        const d2 = noise(nx * 2.7 + 2.2, ny * 2.7 + 8.6, i * .16 + tt * 1.6) - .5;
+        const r = base * (1 + d1 * .26) + d2 * (R / N) * .9;
+        s ? ctx.lineTo(cx + nx * r, cy + ny * r) : ctx.moveTo(cx + nx * r, cy + ny * r);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = ring;
+      ctx.globalAlpha = (.28 + .72 * k) * (i % 5 === 4 ? 1 : .7) * ringA;
+      ctx.lineWidth = i % 5 === 4 ? 1.5 : 1;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else addEventListener('resize', resize);
+  resize();
+  return { theme };
+}
+const visionRings = makeRings($('#rings2'), { seed: 2026, from: 1.2 });
+
+/* ---------------- start-here paths ---------------- */
+const tabs = $$('#start [role=tab]'), panels = $$('#start [role=tabpanel]');
+{ const list = $('#start [role=tablist]'), wide = matchMedia('(min-width:901px)');      /* a list down the side on a wide screen, a row across on a small one */
+  const lay = () => list.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+  wide.addEventListener('change', lay); lay();
+}
+function vt(fn) {                                                   /* resolves when the change has been made and shown */
+  if (document.startViewTransition && !reduced && !document.hidden) { const t = document.startViewTransition(fn); t.ready.catch(() => {}); return t.finished.catch(() => {}); }
+  fn(); return Promise.resolve();
+}
+const strip = $('#start [role=tablist]');
+function bringTab(id, now) {                                         /* on a small screen the paths are a strip that scrolls sideways: the chosen one comes to the middle */
+  const t = tabs.find(t => t.dataset.path === id);
+  if (!t || strip.scrollWidth <= strip.clientWidth + 1) return;
+  const a = strip.getBoundingClientRect(), b = t.getBoundingClientRect();
+  strip.scrollTo({ left: strip.scrollLeft + b.left - a.left - (a.width - b.width) / 2, behavior: now || reduced ? 'auto' : 'smooth' });
+}
+function selectPath(id, scroll) {
+  if (!tabs.some(t => t.dataset.path === id)) id = 'new';
+  const swap = () => {
+    tabs.forEach(t => { const on = t.dataset.path === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(p => { p.hidden = p.dataset.path !== id; });
+  };
+  if (scroll) { swap(); bringTab(id, true); $('#start').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); } else vt(swap).then(() => bringTab(id));
+  try { localStorage.setItem(KEY + 'path', id); } catch (e) {}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectPath(t.dataset.path));
+  t.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = tabs[(i + d + tabs.length) % tabs.length];
+    n.focus(); selectPath(n.dataset.path);
+  });
+});
+try { const saved = localStorage.getItem(KEY + 'path'); if (saved && saved !== 'new') { tabs.forEach(t => { const on = t.dataset.path === saved; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); panels.forEach(p => { p.hidden = p.dataset.path !== saved; }); bringTab(saved, true); } } catch (e) {}
+
+/* visit planner → a ticket for Sunday, for whichever location is chosen */
+const form = $('#planner'), ticket = $('#ticket'), GHOST = ticket.innerHTML;
+const plan = { loc: null, time: null, kids: false, students: false, es: false };
+let ticketKey = '';
+function renderPlanner() {
+  const r = sel, act = document.activeElement, back = act && form.contains(act) ? act.name + '|' + act.value : '';
+  $('#pl-regions').innerHTML = ORDER.map(x => `<label class="pill pill--sm"><input type="radio" name="region" value="${x.id}"${x === r ? ' checked' : ''}><span>${x.name}</span></label>`).join('');
+  const places = r ? r.places : [], one = places.length === 1;
+  if (!places.some(p => p.id === plan.loc)) plan.loc = one ? places[0].id : null;
+  const box = $('#pl-places');
+  box.hidden = !r; box.classList.toggle('opts--one', one);
+  box.innerHTML = places.map(p => `<label class="opt"><input type="radio" name="loc" value="${p.id}"${p.id === plan.loc ? ' checked' : ''}><img src="${p.img || r.img}" alt="" loading="lazy" style="object-position:${p.pos || r.pos || '50% 50%'}"><span class="opt__t">${one ? p.sub : p.name}</span><span class="opt__s">${one ? p.addr : p.sub}</span></label>`).join('');
+  const times = r ? r.times : [];
+  if (!times.some(t => t.join() === plan.time)) plan.time = times.length ? times[0].join() : null;
+  $('#pl-times').innerHTML = times.map(t => `<label class="pill"><input type="radio" name="time" value="${t.join()}"${t.join() === plan.time ? ' checked' : ''}><span>${t12(t[0], t[1])}</span></label>`).join('') + '<span class="mono" id="pl-date"></span>';
+  const flags = !r ? [] : [['kids', 'Kids'], r.students && ['students', 'Students'], r.id === 'memphis' && ['es', 'Hablo español']].filter(Boolean);
+  for (const k of ['kids', 'students', 'es']) if (!flags.some(f => f[0] === k)) plan[k] = false;
+  $('#pl-flags').innerHTML = flags.map(f => `<label class="pill"><input type="checkbox" name="${f[0]}"${plan[f[0]] ? ' checked' : ''}><span>${f[1]}</span></label>`).join('');
+  $('#pl-when').hidden = $('#pl-who').hidden = !r;
+  if (back) { const el = [...form.elements].find(e => e.name + '|' + e.value === back); if (el) el.focus({ preventScroll: true }); }
+}
+function plannedTime(r) {
+  const now = Clock.now(), [h, mi] = plan.time.split(',').map(Number), p = parts(now, r.tz);
+  for (let add = 0; add <= 14; add++) { const q = parts(zoned(p.y, p.mo, p.d + add, 12, 0, r.tz), r.tz); if (q.wd) continue; const t = zoned(q.y, q.mo, q.d, h, mi, r.tz); if (t > now) return t; }
+}
+function renderTicket() {
+  const r = sel, pl = r && r.places.find(p => p.id === plan.loc);
+  if (r) setText($('#pl-date'), fmtDay(plannedTime(r), r.tz) + (r.id === 'memphis' ? '' : ' · ' + r.zone));
+  if (!pl) {
+    if (!ticket.hasAttribute('data-empty')) { ticket.setAttribute('data-empty', ''); ticket.innerHTML = GHOST; ticketKey = ''; }
+    setText($('.ticket__ghost span', ticket), r ? 'Pick one of the Memphis locations and we’ll fill in the rest.' : 'Pick a location and we’ll fill in the rest.');
+    return;
+  }
+  const mem = r.id === 'memphis', online = !!pl.online, t = plannedTime(r), p = parts(t, r.tz), notes = [];
+  if (online) notes.push('Pull up the stream a few minutes early. Chat is open, and so are we.');
+  else notes.push(r.welcome ? `Arrive 10–15 minutes early and stop by the ${r.welcome[0]}. There’s ${r.welcome[1]} waiting.` : 'Arrive 10–15 minutes early. There’s time to park, grab a coffee and find a seat.');
+  if (r.note && (r.id !== 'it' || p.h === 10)) notes.push(r.note);
+  if (plan.kids && !online) notes.push(mem ? 'Kids Life (6 weeks – 5th grade) happens during the service. Check them in on your way to a seat.' : 'Kids Life happens during the service. Check them in on your way to a seat.');
+  if (plan.students && !online) notes.push(r.students);
+  if (plan.es) notes.push(pl.id === 'hl' && p.h === 11 ? 'Traducción al español en este servicio. ¡Bienvenidos!' : online ? 'También transmitimos en español los domingos a las 11 AM.' : 'La traducción al español es los domingos a las 11 AM en Houston Levee. <button type="button" data-es>Cambiar</button>');
+  if (!mem) notes.push(`That’s local time (${r.zone}). More about a first visit at <a href="${esc(r.site)}" target="_blank" rel="noopener">${r.host}</a>.`);
+  /* a calendar link rather than a file download: it works everywhere, including inside a sandboxed viewer */
+  const z = ts => new Date(ts).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`Sunday at The Life Church (${mem ? pl.name : r.name})`)
+    + `&dates=${z(t)}/${z(t + 90 * 6e4)}&location=` + encodeURIComponent(online ? 'Streaming live on YouTube' : 'The Life Church, ' + pl.addr)
+    + '&details=' + encodeURIComponent(online ? 'Pull up the stream a few minutes early.' : 'Arrive 10-15 minutes early.');
+  const cal = `<a class="btn btn--sm btn--ghost" href="${esc(gcal)}" target="_blank" rel="noopener">${ic('i-cal')}Add to calendar</a>`;
+  const cta = online
+    ? `<a class="btn btn--sm" href="${plan.es ? L.es : L.streams}" target="_blank" rel="noopener">Open the stream${ic('i-out')}</a>${cal}`
+    : `<a class="btn btn--sm" href="${esc(pl.map)}" target="_blank" rel="noopener">Get directions${ic('i-out')}</a>${cal}`;
+  ticket.removeAttribute('data-empty');
+  ticket.innerHTML = `
+    <div class="ticket__main">
+      <p class="ticket__row mono"><span>The Life Church${mem ? '' : ' · ' + r.name}</span><span>${mem ? 'Sunday No. ' + sundayNo(t).toLocaleString('en-US') : r.zone}</span></p>
+      <p class="ticket__date mono">${WD[p.wd]} · ${MON[p.mo - 1]} ${p.d}</p>
+      <p class="ticket__time">${p.h % 12 || 12}:${pad2(p.mi)}<small>${p.h < 12 ? 'AM' : 'PM'}</small></p>
+      <p class="ticket__place">${mem ? pl.name : pl.venue}</p>
+      <p class="ticket__addr">${pl.addr}</p>
+    </div>
+    <div class="ticket__stub">
+      <dl class="ticket__facts">
+        <div><dt>Admit</dt><dd>Everyone</dd></div><div><dt>Seat</dt><dd>${online ? 'Your couch' : 'Any you like'}</dd></div>
+        <div><dt>Wear</dt><dd>Come as you are</dd></div><div><dt>Runs</dt><dd>80–90 min</dd></div>
+      </dl>
+      <ul class="ticket__notes">${notes.map(n => `<li><span>${n}</span></li>`).join('')}</ul>
+      <div class="ticket__cta">${cta}</div>
+    </div>`;
+  const key = pl.id + plan.time;
+  if (key !== ticketKey) { ticketKey = key; ticket.classList.remove('is-print'); void ticket.offsetWidth; ticket.classList.add('is-print'); }
+}
+form.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'region') { select(byId(el.value)); return; }      /* choosing here is the same as choosing on the globe: the whole page follows */
+  if (el.name === 'loc') plan.loc = el.value; else if (el.name === 'time') plan.time = el.value; else plan[el.name] = el.checked;
+  renderTicket();
+});
+form.addEventListener('submit', e => e.preventDefault());
+ticket.addEventListener('click', e => {
+  if (e.target.closest('[data-es]')) { plan.loc = 'hl'; plan.time = '11,0'; renderPlanner(); renderTicket(); }
+});
+
+/* ---------------- message tile + player ---------------- */
+/* Plays the message in place where embedding is possible. Returns false where it is not (a page opened
+   from disk, an artifact, or no message yet); the play control is a real link, so it opens YouTube instead. */
+function mountPlayer(box) {
+  if (!EMBED || !box || !currentMessage(Clock.now()).real) return false;
+  if (box.dataset.mounted) return true;
+  box.dataset.mounted = '1';
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${MESSAGE.yt}?autoplay=1&rel=0&playsinline=1`;
+  f.title = MESSAGE.plain;
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+  f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  box.replaceChildren(f);
+  return true;
+}
+function renderMessage(now, msg) {
+  const p = parts(msg.ts);
+  const stamp = (daysBetween(msg.ts, now) < 4 ? 'New · ' : '') + ago(msg.ts, now) + ' · Latest message';
+  $$('[data-msg-stamp]').forEach(el => { el.textContent = stamp; });
+  $$('[data-msg-title]').forEach(el => { el.innerHTML = msg.title; });
+  $$('[data-msg-meta]').forEach(el => { el.textContent = msg.real ? `${msg.speaker} · ${WDL[p.wd]}, ${MON[p.mo - 1]} ${p.d} · ${msg.series} series` : `${WDL[p.wd]}, ${MON[p.mo - 1]} ${p.d} · lands here on its own, straight from YouTube`; });
+  const v = $('#msg-media video'), img = $('#watch-player img');
+  if (v) msg.real ? v.setAttribute('poster', YT_THUMB) : v.removeAttribute('poster');
+  if (img) { const want = msg.real ? YT_THUMB : U + '2025/03/Worship_Easter2025.jpg'; if (img.getAttribute('src') !== want) img.src = want; }
+  $$('a.player__play').forEach(a => { a.href = msg.real ? YT_WATCH : L.streams; });
+  const series = $('#series'); if (series) series.hidden = !msg.real;
+}
+let vio = null;
+if ('IntersectionObserver' in window && !reduced) vio = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+}), { threshold: .3 });
+const watchVideos = () => { if (vio) $$('video[data-src]').forEach(v => vio.observe(v)); };
+
+/* ---------------- calendar rail ---------------- */
+const rail = $('#rail');
+function renderCalendar(now) {
+  const up = upcoming(now), groups = [], r = sel, c = cycle(now);
+  for (const e of up) {
+    if (e.featured) { groups.push({ feat: e }); continue; }
+    const g = groups.find(g => !g.feat && g.st === e.st);
+    g ? g.items.push(e) : groups.push({ st: e.st, items: [e] });
+  }
+  const head = (ts, stamp, tz = TZ) => { const q = parts(ts, tz); return `<header><span class="day__num${q.wd ? '' : ' is-sun'}">${pad2(q.d)}</span><span class="day__mo mono">${MON[q.mo - 1]}<br>${WD[q.wd]}</span><span class="day__in mono">${stamp}</span></header>`; };
+  const sunday = !r ? `${N_GATHER} gatherings in ${REGIONS.length} regions, from ${c.all[0].r.spot} to ${c.last.r.spot}` : r.id === 'memphis' ? 'Gatherings at 9 + 11 AM at all Memphis locations, and online' : `Gatherings at ${timesLabel(r)} ${r.where}`;
+  const second = r && r.id !== 'memphis'
+    ? `<li><a href="${esc(r.site)}" target="_blank" rel="noopener"><strong>This week in ${r.spot}${ic('i-out')}</strong><span>The dates along this row are Memphis’s. ${r.name} keeps its own at ${r.host}</span></a></li>`
+    : `<li><div><strong>Wednesday nights</strong><span>Axis for students in grades 6–12, 7 to 9 PM during the school year${r ? '' : ', in Memphis'}</span></div></li>`;
+  const today = `<article class="day day--today">${head(now, '<span class="dot" aria-hidden="true"></span>Today', viewTz())}<ul><li><div><strong>Every Sunday</strong><span>${sunday}</span></div></li>${second}</ul></article>`;
+  const cards = groups.slice(0, 9).map(g => {
+    if (g.feat) {
+      const e = g.feat, a = parts(e.st), b = parts(e.en);
+      return `<article class="day day--feat"><div class="feat__media"><video muted loop playsinline preload="none" poster="${IG}907416498_2070873946896761_2647519735648616098_nfull.webp" data-src="${U}2026/11/SOC-Promo-Hero-2.mp4" aria-label="Scenes from The Sound of Christmas"></video></div>
+        <div class="feat__body"><p class="mono">${MON[a.mo - 1]} ${a.d} + ${b.d} · ${until(e.st, now, e.en)} · ${e.where}</p><h3>${e.title}</h3><p>${e.blurb}</p>
+        <ul class="times">${e.times.map(t => `<li>${t}</li>`).join('')}</ul>
+        <div class="feat__cta"><a class="btn btn--sm" href="${e.url}" target="_blank" rel="noopener">${e.cta}${ic('i-out')}</a><span class="mono">${e.note}</span></div></div></article>`;
+    }
+    return `<article class="day">${head(g.st, until(g.st, now))}<ul>${g.items.map(e => `<li><a href="${e.url}" target="_blank" rel="noopener"><strong>${e.title}${ic('i-out')}</strong><span>${e.blurb}${e.cta ? ` <b>${e.cta}.</b>` : ''}</span></a></li>`).join('')}</ul></article>`;
+  }).join('');
+  const more = `<article class="day day--more"><b>More dates land here as they’re added.</b><a class="link" href="${SITE}/events/" target="_blank" rel="noopener">All events${ic('i-out')}</a></article>`;
+  rail.innerHTML = today + cards + more;
+  watchVideos();
+  $$('[data-next]').forEach(el => { const e = nextOf(el.dataset.next, now); el.textContent = e ? `Next one: ${fmtDay(e.st)}.` : ''; });
+}
+const railStep = dir => rail.scrollBy({ left: dir * Math.max(280, rail.clientWidth * .6), behavior: reduced ? 'auto' : 'smooth' });
+$('#rail-next').addEventListener('click', () => railStep(1));
+$('#rail-prev').addEventListener('click', () => railStep(-1));
+{ let d = null;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, s: rail.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 5 && !d.moved) { d.moved = true; rail.classList.add('is-drag'); } if (d.moved) rail.scrollLeft = d.s - dx; });
+  addEventListener('pointerup', () => { if (!d) return; const moved = d.moved; d = null; if (moved) setTimeout(() => rail.classList.remove('is-drag'), 0); });
+}
+
+/* ---------------- ticker: the roll call, every location and where it is in its week ---------------- */
+function renderTicker(now) {
+  const places = ORDER.map(r => { const s = ST.get(r); return `<a href="#top" data-pick="${r.id}"${s.key === 'live' ? ' class="is-hot"' : ''}>${r.name}<small>${statusLabel(r, s, now)}</small></a>`; });
+  const dates = upcoming(now).slice(0, 4).map(e => { const a = parts(e.st); return `<a href="${e.url}" target="_blank" rel="noopener">${e.plain || e.title}<small>${MON[a.mo - 1]} ${a.d}${e.e ? ' + ' + e.e[2] : ''} · Memphis</small></a>`; });
+  const set = hidden => `<div class="ticker__set"${hidden ? ' aria-hidden="true" inert' : ''}>${places.concat(dates).join('')}</div>`;
+  $('#ticker').innerHTML = set(false) + set(true);
+}
+
+/* ---------------- every location: one Sunday, drawn on one clock ---------------- */
+let slScale = null;
+function onlineWhen(now) {
+  const mem = byId('memphis'), gs = cycle(now).all.filter(g => g.r === mem), ps = gs.map(g => parts(g.t, HOME));
+  if (ps.every((p, i) => p.h === gs[i].h && p.mi === gs[i].mi)) return `Sundays ${timesLabel(mem)} CT`;
+  const days = [...new Set(ps.map(p => WD[p.wd]))];
+  return (days.length === 1 ? `${days[0]} ${timesLabel({ times: ps.map(p => [p.h, p.mi]) })}` : ps.map(p => `${WD[p.wd]} ${t12(p.h, p.mi)}`).join(' + ')) + ' your time';
+}
+function renderSunline(now) {
+  const c = cycle(now), tz = viewTz(), pad = 42 * 6e4, t0 = c.t0 - pad, t1 = c.t1 + pad, x = t => ((t - t0) / (t1 - t0) * 100).toFixed(2);
+  const whose = sel ? `${sel.spot} time` : 'your time', out = 'target="_blank" rel="noopener"';
+  slScale = { t0, t1 };
+  setText($('#sl-note'), `${N_GATHER} gatherings in ${REGIONS.length} regions, from the first in ${c.all[0].r.spot} to the last in ${c.last.r.spot}. Drawn here on ${sel ? sel.spot + '’s' : 'your'} clock.`);
+  let ticks = '', grid = '';
+  const off = tzOffset(t0, tz);
+  for (let h = Math.ceil((t0 + off) / 36e5) * 36e5 - off; h <= t1; h += 36e5) {
+    const p = parts(h, tz), at = +x(h);
+    if (p.h % 2) continue;
+    grid += `<s style="left:${at}%"></s>`;
+    ticks += `<span class="${p.h % 4 ? 'is-odd' : ''}${at < 4 ? ' is-first' : at > 96 ? ' is-last' : ''}" style="left:${at}%">${p.h ? (p.h % 12 || 12) + (p.h < 12 ? ' am' : ' pm') : WD[p.wd]}</span>`;
+  }
+  const mark = now > t0 && now < t1 ? `<u style="left:${x(now)}%"></u>` : '';
+  const bar = (g, label) => `<i${now >= g.end ? ' class="is-done"' : now >= g.t - EARLY ? ' class="is-live"' : ''} style="left:${x(g.t)}%;width:${((g.end - g.t) / (t1 - t0) * 100).toFixed(2)}%" title="${label}: ${t12(g.h, g.mi)} there · ${clock12(parts(g.t, tz))} ${whose}">${tShort([g.h, g.mi])}</i>`;
+  const row = r => {
+    const many = r.places.length > 1, pl = r.places[0];
+    const addr = many ? r.places.filter(p => !p.online).map(p => `<a href="${esc(p.map)}" ${out}>${p.name}</a>`).join(' · ') : pl.addr;
+    const links = many ? `<a class="link" href="${esc(r.site)}" ${out}>Visit page${ic('i-out')}</a>` : `<a class="link" href="${esc(pl.map)}" ${out}>Directions${ic('i-out')}</a><a class="link" href="${esc(r.site)}" ${out}>${r.host}${ic('i-out')}</a>`;
+    return `<div class="sl__row${sel === r ? ' is-sel' : ''}"><button type="button" class="sl__name" data-pick="${r.id}" aria-pressed="${sel === r}"><b>${r.name}</b><small>${r.city}</small></button>
+      <div class="sl__track" role="img" aria-label="${r.name}: Sundays at ${timesLabel(r)}, local time">${grid}${mark}${c.all.filter(g => g.r === r).map(g => bar(g, r.name)).join('')}</div>
+      <div class="sl__meta"><b>Sundays ${timesLabel(r)}${r.tag ? ' · ' + r.tag : ''}</b><span>${addr}</span><span class="sl__links">${links}</span></div></div>`;
+  };
+  const mem = byId('memphis');
+  const online = `<div class="sl__row sl__row--online"><div class="sl__name"><b>Online</b><small>Wherever you are</small></div>
+      <div class="sl__track" role="img" aria-label="Online: ${onlineWhen(now)}">${grid}${mark}${c.all.filter(g => g.r === mem).map(g => bar(g, 'Online')).join('')}</div>
+      <div class="sl__meta"><b>${onlineWhen(now)}</b><span>Streaming live on YouTube, with a channel en español</span><span class="sl__links"><a class="link" href="${L.streams}" ${out}>Watch live${ic('i-out')}</a><a class="link" href="${L.es}" ${out}>En español${ic('i-out')}</a></span></div></div>`;
+  $('#sl').innerHTML = `<div class="sl__axis" aria-hidden="true"><span class="mono">In the order Sunday arrives</span><div class="sl__ticks">${ticks}</div><span class="mono">${whose}</span></div>` + ORDER.map(row).join('') + online;
+  $('#sl-key').innerHTML = '<span><i></i>Still to come</span><span><i class="is-live"></i>Gathering now</span><span><i class="is-done"></i>Gathered</span><span>The time inside each bar is the local time there</span>';
+}
+
+/* ---------------- vision statement: split into words for the scroll-driven read-along ---------------- */
+{ const el = $('#stmt'); let i = 0;
+  const wrapWords = node => {
+    for (const n of [...node.childNodes]) {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(tok => { if (!tok) return; if (/^\s+$/.test(tok)) frag.append(' '); else { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = tok; frag.append(s); } });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) wrapWords(n);
+    }
+  };
+  wrapWords(el);
+}
+if ('IntersectionObserver' in window && !reduced) {
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target, endV = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now();
+    (function step(t) { const k = Math.min(1, (t - t0) / 1500), v = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(endV * v).toLocaleString('en-US') + suf; if (k < 1) requestAnimationFrame(step); })(t0);
+  }), { threshold: .6 });
+  $$('[data-count]').forEach(el => cio.observe(el));
+}
+
+/* ---------------- nav, menu, shared click handling ---------------- */
+const nav = $('#nav'), menu = $('#menu'), menuBtn = $('#menu-btn');
+const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 24);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open); root.style.overflow = open ? 'hidden' : ''; if (open) $('#menu-close').focus(); }
+menuBtn.addEventListener('click', () => setMenu(true));
+$('#menu-close').addEventListener('click', () => { setMenu(false); menuBtn.focus(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+document.addEventListener('click', e => {
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { select(byId(pick.dataset.pick)); return; }               /* a link among these still scrolls to the globe; a button just chooses */
+  if (e.target.closest('[data-near]')) { nearest(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { e.preventDefault(); setMenu(false); selectPath(go.dataset.go, true); return; }
+  const play = e.target.closest('[data-play]');
+  if (play) {
+    setMenu(false);
+    const own = play.closest('.player, .msg__media');          /* a play control sitting on a player */
+    if (own) { if (mountPlayer(own)) e.preventDefault(); return; }   /* otherwise its link opens YouTube */
+    e.preventDefault();                                          /* hero shortcuts: go to the message tile */
+    $('#week').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    mountPlayer($('#msg-media'));
+    return;
+  }
+  if (e.target.closest('.menu a[href^="#"]')) setMenu(false);
+});
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+
+/* ---------------- the loop: once a second, and a full re-render whenever the moment or the location changes ---------------- */
+const cdEls = $$('[data-countdown]').map(el => ({ d: $('[data-cd=d]', el), h: $('[data-cd=h]', el), m: $('[data-cd=m]', el), s: $('[data-cd=s]', el) }));
+function setBtn(a, o) {
+  const html = o.label + ic(o.out ? 'i-out' : 'i-arrow');
+  if (a.innerHTML !== html) a.innerHTML = html;
+  a.setAttribute('href', o.href || '#start');
+  if (o.go) a.dataset.go = o.go; else delete a.dataset.go;
+  if (o.out) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+}
+/* the small things around the page that say which location you are looking at */
+function renderChrome() {
+  const r = sel, s = r && ST.get(r), mem = r && r.id === 'memphis', note = $('#regnote');
+  setText($('#nav-loc'), r ? r.name : 'All locations');
+  setText($('#board-label'), r ? 'Your location' : 'Pick a location');
+  note.hidden = !r || mem;
+  if (!note.hidden) note.innerHTML = `You’re looking at <b>${r.name}</b>. Some of what follows is Memphis’s own. For kids, groups and ways to serve in ${r.spot}, head to <a class="link" href="${esc(r.site)}" target="_blank" rel="noopener">${r.host}${ic('i-out')}</a>`;
+  setBtn($('#sun-btn'), r ? { label: 'Plan my visit', go: 'new' } : { label: 'See every location', href: '#locations' });
+  if (s && s.key === 'live') {
+    setText($('#sun-live-label'), mem ? 'Live now' : 'Gathering now');
+    setText($('#sun-live'), `The ${t12(s.live.h, s.live.mi)} gathering is on.`);
+    setText($('#sun-live-sub'), mem ? 'Happening at all Memphis locations and streaming on YouTube.' : `Happening right now ${r.where}.`);
+    setBtn($('#sun-live-btn'), mem ? { label: 'Join the stream', href: L.streams, out: true } : { label: 'Get directions', href: r.places[0].map, out: true });
+  }
+}
+function tick(now) {
+  const tz = viewTz(), p = parts(now, tz), r = sel, s = r && ST.get(r);
+  if (r) { setText($('#dl-greet'), greeting(r, p.h)); setText($('#dl-date'), `${WD[p.wd]} · ${MON[p.mo - 1]} ${p.d}`); setText($('#dl-time'), `${clock12(p, true)} ${r.zone}`); }
+  else { setText($('#dl-greet'), 'One church'); setText($('#dl-date'), `${REGIONS.length} regions · ${N_PLACES} locations`); setText($('#dl-time'), `${N_CONT} continents`); setText($('#hero-sub'), worldLine(now)); }
+  rows.forEach(x => { const q = parts(now, x.r.tz); setText(x.time, `${WD[q.wd]} ${clock12(q)}`); x.el.classList.toggle('is-live', ST.get(x.r).key === 'live'); });
+  setText($('#online-when'), onlineWhen(now));
+  deck.sync(now);
+  globe.mark(REGIONS.filter(x => ST.get(x).key === 'live'));
+  globe.setSun(now);
+  /* the next gathering: this location's, or the next one anywhere */
+  const busy = x => ST.get(x).key === 'live' ? 1 : 0;       /* when two start at the same moment, the one not already gathering is "next" */
+  const any = REGIONS.map(x => ({ r: x, g: ST.get(x).next })).sort((a, b) => a.g.t - b.g.t || busy(a.r) - busy(b.r)), up = r ? { r, g: s.next } : any[0];
+  const secs = Math.max(0, Math.floor((up.g.t - now) / 1000)), c = { d: String(Math.floor(secs / 86400)), h: pad2(Math.floor(secs % 86400 / 3600)), m: pad2(Math.floor(secs % 3600 / 60)), s: pad2(secs % 60) };
+  cdEls.forEach(e => { setText(e.d, c.d); setText(e.h, c.h); setText(e.m, c.m); setText(e.s, c.s); });
+  const q = parts(up.g.t, up.r.tz), same = daysBetween(now, up.g.t, up.r.tz) === 0;
+  if (r) {
+    setText($('#sun-label'), `${same ? 'Today' : 'This Sunday'} · ${r.id === 'memphis' ? 'No. ' + sundayNo(up.g.t).toLocaleString('en-US') : r.name}`);
+    setText($('#sun-when'), `${fmtDay(up.g.t, r.tz)} · ${timesLabel(r, same ? up.g.h * 60 + up.g.mi : 0)}`);
+    setText($('#sun-where'), r.id === 'memphis' ? 'Houston Levee · Highland · Austin Peay · Online' : r.places[0].sub);
+  } else {
+    const live = ORDER.filter(x => ST.get(x).key === 'live');
+    setText($('#sun-label'), 'Next gathering · anywhere');
+    setText($('#sun-when'), `${up.r.name} · ${same ? 'Today' : WD[q.wd]} ${t12(up.g.h, up.g.mi)} ${up.r.zone}`);
+    setText($('#sun-where'), live.length ? `Gathering now: ${listOf(live.map(x => x.name))}.` : `Then ${listOf(any.slice(1, 4).map(a => a.r.name))}.`);
+  }
+  $$('[data-ago]').forEach(el => setText(el, ago(+el.dataset.ago, now)));
+  if (slScale) $$('#sl .sl__track u').forEach(u => { u.style.left = ((now - slScale.t0) / (slScale.t1 - slScale.t0) * 100).toFixed(2) + '%'; });
+  setText($('#tm-now'), `${WD[p.wd]} ${clock12(p)}${Clock.offset ? '' : ' · now'}`);
+}
+let stateKey = '';
+function update(force) {
+  const now = Clock.now(), tz = viewTz(), r = sel;
+  ST = new Map(REGIONS.map(x => [x, statusOf(x, now)]));
+  const s = r && ST.get(r), dp = daypartOf(now), msg = currentMessage(now), stream = ST.get(byId('memphis')).key === 'live';
+  const key = [r ? r.id : '', s ? s.phase + (s.live ? s.live.t : '') + s.next.t : '', dp, dayStart(now, 0, tz), dayStart(now), msg.ts, REGIONS.map(x => ST.get(x).key[0]).join(''), cycle(now).t0].join('|');
+  if (force || key !== stateKey) {
+    const first = !stateKey;
+    stateKey = key;
+    const apply = () => {
+      root.dataset.daypart = dp; root.dataset.dow = WD[parts(now, tz).wd].toLowerCase();        /* the day picks the ink, the hour picks the paper: both from the location in view */
+      root.dataset.phase = s ? s.phase : 'world';
+      if (r) root.dataset.region = r.id; else delete root.dataset.region;
+      if (s && s.key === 'live') root.dataset.live = '1'; else delete root.dataset.live;
+      if (stream) root.dataset.stream = '1'; else delete root.dataset.stream;
+      renderHero(r, s, now, msg); renderChrome(); renderPlanner(); renderTicket(); renderMessage(now, msg); renderCalendar(now); renderTicker(now); renderSunline(now);
+      const a = parts(dayStart(now, -parts(now).wd) + 432e5), b = parts(dayStart(now, 6 - parts(now).wd) + 432e5);
+      $('#issue').textContent = `Issue No. ${sundayNo(now).toLocaleString('en-US')} · ${MON[a.mo - 1]} ${a.d}–${a.mo === b.mo ? '' : MON[b.mo - 1] + ' '}${b.d}`;
+      tick(now);
+      globe.theme(); visionRings.theme();
+      const meta = $('meta[name=theme-color]'); if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    };
+    first ? apply() : vt(apply);
+  } else tick(now);
+}
+
+/* ---------------- time machine (concept demo) ---------------- */
+const tm = $('#tm'), tmPanel = $('#tm-panel'), tmToggle = $('#tm-toggle');
+tmToggle.addEventListener('click', () => { const open = tmPanel.hidden; tmPanel.hidden = !open; tmToggle.setAttribute('aria-expanded', open); });
+$$('[data-tm]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tm === 'now') Clock.offset = 0;
+  else {
+    const [wd, h, mi] = b.dataset.tm.split(',').map(Number), tz = viewTz(), real = Date.now(), p = parts(real, tz);     /* the day and hour are the ones in the location in view */
+    let target = 0;
+    for (let add = 0; add <= 7 && !target; add++) { const q = parts(zoned(p.y, p.mo, p.d + add, 12, 0, tz), tz); if (q.wd === wd) { const t = zoned(q.y, q.mo, q.d, h, mi, tz); if (t > real) target = t; } }
+    Clock.offset = target - real;
+  }
+  $$('[data-tm]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  tm.classList.toggle('is-sim', Clock.offset !== 0);
+  update(true);
+}));
+
+if (sel) deck.show(sel);
+update();
+showOnGlobe();
+watchVideos();
+setInterval(() => update(), 1000);
+if (!sel && !reduced) setTimeout(() => { if (!sel && !peek && !handsOn) preview(deck.top()); }, 2600);      /* a moment with the whole world in view, then the tour begins */
+})();
+</script>
+</body>
+</html>
